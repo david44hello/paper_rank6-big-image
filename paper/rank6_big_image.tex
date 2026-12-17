@@ -1,0 +1,997 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\definecolor{priorblue}{RGB}{236, 240, 255}
+\definecolor{provedgreen}{RGB}{162, 212, 168}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,patterns}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Exterior Cubes Break the Rank-Six Galois Irreducibility Barrier},
+  pdfauthor={Dave Goel}
+}
+
+\theoremstyle{plain}
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Exterior cubes in rank six]{Exterior Cubes Break the Rank-Six Galois Irreducibility Barrier}
+\author{Dave Goel}
+\subjclass[2020]{Primary 11F80; Secondary 11F70, 11R39, 20G25}
+\keywords{Automorphic Galois representations, irreducibility, rank six, exterior cube, monodromy groups}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+For every regular algebraic polarized cuspidal automorphic representation of $\mathrm{GL}_6$ over $\mathbb{Q}$ or an imaginary quadratic field, I prove that every attached Galois representation at an odd prime is irreducible; at $p=2$ the conclusion follows from a known modularity theorem at the prime $2$. Over totally real and CM fields, every member is irreducible for orthogonal cusps whose discriminant is trivial or cuts out a totally real or CM extension, including all exterior-square transfers from $\mathrm{GL}_4$. For an arbitrary cusp no member contains a line; without ordinary essential self-duality the constituent dimensions are independent of the coefficient prime; and a single good polynomial whose Galois group on its six roots contains a five-cycle or acts primitively forces irreducibility at every prime. Finally, if some member of a polarized cusp were reducible, it would contain a plane whose adjoint Frobenius traces generate a field of infinite degree over $\mathbb{Q}$. Selected algebraic and combinatorial steps of the proofs are verified in Lean.\footnotemark
+\end{abstract}
+\footnotetext{Selected algebraic and combinatorial steps are proved in Lean 4 from Lean's three standard axioms: the identities of spectra in Lemma 3.1, Proposition 3.2, Corollary 3.3 and (4.1); the five-cycle and primitive-group tests of Sections 8.4 and 8.5 and, given the reduction in Sections 2.4, 7.3 and 8.3 and Theorem C(3), the deduction of Theorem C(4); and the adjoint-trace formula of Theorem D with its degree count, given the cubic test of Sections 10.2 and 10.3. The results about automorphic representations and their attached Galois representations are not formalized. The statements were checked with lake comparator using nanoda 0.4.32. Lean source: \url{https://github.com/david44hello/paper_rank6-big-image/tree/v1/lean}}
+
+\section{Introduction}\label{sec:intro}
+
+\begin{itemize}
+\item For polarized cusps of rank six, Hui proves irreducibility outside a finite set of coefficient places. Over $\mathbb Q$ and imaginary quadratic fields I treat each odd prime in that finite set, with a separate implication at $2$.
+\item For an orthogonal cusp with trivial discriminant, I pass from the automorphic exterior-square transfer in rank four to irreducibility of its Galois exterior square at every prime.
+\item I show that the absence of ordinary essential self-duality forces the same partition at every prime. In particular one irreducible member suffices in this case. Even without the first irreducible member there are tests on just one good polynomial.
+
+\end{itemize}
+\subsection{Statements}
+
+\begin{table}[t]
+\centering
+\caption{Roadmap of the main theorems and companion propositions proved in this paper (TR~$=$ totally real).}
+\label{tab:roadmap}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.65cm}>{\raggedright\arraybackslash}p{4.35cm}>{\raggedright\arraybackslash}p{7.15cm}>{\raggedright\arraybackslash}p{1.95cm}@{}}
+\toprule
+\textbf{Result} & \textbf{Setting / Input} & \textbf{Main Conclusion} & \textbf{Location} \\
+\midrule
+Theorem~A & Polarized $\mathrm{GL}_6$, $F = \mathbb{Q}$ or imag.\ quad. & Irreducible at every odd $p$ (and at $p=2$ via \cite{OA}) & \S\ref{sec:intro}, \S11 \\
+Theorem~B & Orthogonal $\mathrm{GL}_6$ ($\delta$ TR/CM) or $\wedge^2\mathrm{GL}_4$ & Irreducible at every prime $p$ over TR/CM $F$ & \S\ref{sec:intro}, \S5 \\
+Theorem~C & Arbitrary / non-self-dual cuspidal $\mathrm{GL}_6$ & No potential lines; constant partition; $5$-cycle test & \S\ref{sec:intro}, \S\S4, 6--8 \\
+Theorem~D & Hypothetical reducible polarized $\mathrm{GL}_6$ & Plane adjoint traces generate $\infty$-degree field; totally odd (TR $F$) & \S\ref{sec:intro}, \S\S10--11 \\
+Prop.~9.1 & Tensor system $\mathrm{SL}_2 \otimes \mathrm{SO}_3$ & All-prime strong irreducibility (TR / polarized CM) & \S9 \\
+Prop.~B.1, Cor.~B.2 & Two planes plus $r \ge 1$ lines; dyadic level & Equal plane determinants $=$ unique ord.\ mult.; dyadic tests & App.~B \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+Let $F$ be totally real or CM, the latter meaning a totally imaginary quadratic extension of a totally real field. Write $G_F$ for its absolute Galois group. Let $\pi$ be a regular algebraic cuspidal automorphic representation of $\mathrm{GL}_6(\mathbb A_F)$, and let $R$ be its unitary normalization. A \emph{member} is the continuous semisimple representation $r_{\pi,\iota}$ of $G_F$ attached to $\pi$ for a rational prime $p$ and an isomorphism $\iota:\overline{\mathbb Q}_p\to\mathbb C$. I use the normalization in \S{}2. Irreducibility is absolute and in characteristic zero unless otherwise indicated. Strong irreducibility means irreducibility on every open subgroup. A \emph{plane} has dimension two. The partition of a member is the unordered list of dimensions of its irreducible summands.
+
+An \emph{ordinary multiplier} is a Hecke character $d$ with $R^\vee d\simeq R$. Its existence means ordinary essential self-duality. By contrast a polarization in the sense of \cite[\S{}2.1]{BLGGT} relates $\pi^c$ to $\pi^\vee$ by a character from the maximal totally real field $F^+$ via the norm. Here $c$ is complex conjugation, or the identity for $F$ totally real. The sign of the character of $F^+$ on $-1$ is independent of the real place. For CM fields one can choose it to be $+1$ in rank six by the quadratic character of $F/F^+$. Over $\mathbb Q$ the condition is just existence of an ordinary multiplier.
+
+\begin{maintheorem}
+If $\pi$ is polarized and $F$ is $\mathbb Q$ or an imaginary quadratic field, every member at an odd prime is irreducible. At $2$ the conclusion follows from \cite[Theorem 1.1]{OA}.
+\end{maintheorem}
+
+\begin{maintheorem}
+Suppose $L^S(s,R,\operatorname{Sym}^2\otimes d^{-1})$ has a pole at $s=1$ for a unitary Hecke character $d$. Then $d$ is an ordinary multiplier and $\delta=\omega_R/d^3$ has square one, where $\omega_R$ denotes the central character. If $\delta=1$, or if its quadratic field is totally real or CM, every member is irreducible. The same all-prime conclusion holds whenever $R$ is a Hecke twist of the exterior-square transfer of a cuspidal representation of $\mathrm{GL}_4$.
+\end{maintheorem}
+
+The pole in B is an automorphic hypothesis. I do not infer it from an invariant symmetric pairing on a single Galois representation. A quadratic extension of a CM field need not be CM.
+
+\begin{maintheorem}
+For an arbitrary $\pi$ as above the following hold.
+
+\begin{enumerate}
+\item No member has a line. If a member is reducible, it has no line on any finite restriction. Every successive base change of $R$ along a tower of cyclic extensions of prime degree is then cuspidal and admits no nontrivial self-twist.
+\item If one member has partition $3+3$, every member does. The two determinant characters, as an unordered pair of algebraic Hecke characters, are independent of the member. The two connected derived actions are either independent standard actions of $\mathrm{SL}_3$, or the standard and its dual on a single $\mathrm{SL}_3$. In the latter case the determinant ratio has infinite order.
+\item If there is no ordinary multiplier, the partition is constant. In a proper partition the summands are strongly irreducible and the joint connected derived group is the product of the standard special linear groups of the indicated dimensions. The possibilities are
+\[
+                   3+3,\qquad 2+4,\qquad 2+2+2 .
+\]
+In the last two cases the unordered plane determinants are independent of the member, and the individual polynomials selected by these labels are common on a density-one set. In $2+4$ the plane determinant is unitary in the ambient unitary normalization. In $2+2+2$ the determinant ratios have infinite order, and this partition is impossible over a totally real field.
+\item Let $E$ be a number field containing the common good polynomial coefficients in Galois normalization. Suppose the group over $E$ on the six distinct roots of one good polynomial contains a five-cycle or acts primitively. Then every member is irreducible, including at the residue characteristic of that place. In particular an irreducible factor of degree five suffices.
+\end{enumerate}
+\end{maintheorem}
+
+The connected derived group means the derived group of the identity component of the Zariski closure of the image. The independent case of C(2) occurs only without an ordinary multiplier, and the dual case only with one. I make no assertion of existence of any proper partition. In particular constancy by itself does not give irreducibility. By \cite[Theorem 1.4(i)]{Hu} it does give irreducibility at every prime for polarized $\pi$ without an ordinary multiplier.
+
+\begin{maintheorem}
+Suppose $\pi$ is polarized and a member $V$ is reducible. Then $V$ contains a plane. Let $D/F$ be any finite extension and let $A$ be any irreducible plane in $V|_{G_D}$. Fix the identification with $\mathbb C$ used for $V$. On any set of good places of $D$ of Dirichlet density one, the values
+\[
+        \operatorname{tr}\operatorname{Ad}A(\operatorname{Frob}_w)
+         =\frac{(\operatorname{tr} A(\operatorname{Frob}_w))^2}
+                 {\det A(\operatorname{Frob}_w)}-1
+\]
+generate a field of infinite degree over $\mathbb Q$. More precisely, starting from any number field containing the good coefficients and the values of the Galois-normalized multiplier at good places, one can choose arbitrarily long sequences of those traces, each of degree three over the field obtained at the preceding step. If $F$ is totally real, every plane on $F$ is totally odd.
+\end{maintheorem}
+
+
+Two companion papers keep the numbering of this one, so that a reference such as \cite[\S{}12.3]{GoII} points to the same place as in a combined text. The first, \cite{GoII}, treats six-dimensional compatible systems over arbitrary number fields with one member of large image: Theorem~E there gives strong irreducibility at almost all primes when one member has the standard action of $\mathrm{Sp}_6$ or $\mathrm{SO}_6$, and Theorems~F and~G treat the tensor action $\mathrm{SL}_2\otimes\mathrm{SO}_3$ of \S{}9. The second, \cite{GoIII}, treats cusps of rank three and four without an ordinary multiplier, where the density of Frobenius traces equal to zero decides between induction and strong irreducibility (Theorem~H), and determines their simultaneous integral images. Table~\ref{tab:roadmap} lists the results proved in this paper and their locations.
+
+\subsection{Strategy}
+
+There is a difficulty even in detecting the simplest possible summand. A character may give one of the eigenvalues of every group element without acting on an invariant line. The standard representation of $\mathrm{SO}_3$ supplies an example. In rank six the exterior cube of a cuspidal representation with a Hecke root must have a pole after a twist. The pole criterion of Ginzburg and Rallis forces a quadratic character. Changing field by this character forces a self-twist. This is incompatible with an actual Galois line and distinct labelled weights.
+
+Two further problems arise when looking for larger summands. First, a determinant can pick out several products of roots. I compare the multiplicities of all products constant on a derived torus and vary the matrices within each component. Second, a tensor of irreducibles of dimensions two and three can have exactly the torus weights of a plane plus a four. Compare Dai \cite[\S{}3.2.4 and Remark 3]{Da1}. I recover a genuine auxiliary plane by evaluating homomorphisms from the given plane to the four. This makes it possible to compare ternary representations and use potential automorphy at just one large prime.
+
+Sections 2--4 prove the preliminary results and C(1). Section 5 proves B. Sections 6--8 treat the partitions and the tests in C. Section 9 proves the tensor comparison for compatible systems. Sections 10--11 give D and A. Only the final modularity step of A at the prime two uses the extra dyadic input. Appendix B treats two planes together with at least one line and records tests at the dyadic boundary (Proposition B.1 and Corollary B.2).
+
+\section{Normalization and comparisons}
+
+\subsection{Three normalizations}
+
+I give the convention in general rank $n$. Use geometric Frobenius, corresponding to a uniformizer under local reciprocity. For a regular algebraic cusp $\pi=R|\det|^t$ with $t$ real and $R$ unitary, put
+\begin{equation*}
+ h=t+(1-n)/2,\qquad
+ P_v(X)=\prod_{i=1}^n(X-q_v^{-h}\alpha_{v,i}),\qquad q_v=\mathrm N v,       \tag{2.1}
+\end{equation*}
+where the $\alpha_{v,i}$ are the unramified roots of $R$. At good places $v$ away from $p$, the polynomial of $r_{\pi,\iota}(\operatorname{Frob}_v)$ is $\iota^{-1}P_v$. Use semisimple attachment \cite[Theorem A]{HLTT} and rationality as recalled in \cite[\S{}1.1]{AHTW}. There is a single number field of coefficients for the $P_v$. I view algebraic numbers in $\mathbb C$, and transfer them using the specified identifications. In particular distinct places of a coefficient field and all extensions of coefficient embeddings are allowed.
+
+The infinitesimal exponents of $\pi$ at each label lie in $(n-1)/2+\mathbb Z$ and are distinct. I read a real parameter on $\mathbb C^\times$ in the Weil group. At a complex place write $z^u\bar z^v$ with $u-v$ integral and use $|z|_{\mathbb C}=z\bar z$. The unitary normalization is tempered at infinity. For real places see \cite[Theorem 6.3]{GR}. At a complex place a nonzero complementary exponent and its negative on the same angular character would give two exponents whose difference has absolute value strictly between zero and one, contrary to integral spacing. Here I use the strict bound $1/2$ for real shifts of unitary generic local parameters \cite[\S{}1.1]{BB}. Thus for the original characters $u+v=2t$ is integral, also upon restriction at a real place. In particular $h\in\frac12\mathbb Z$. At a good finite place the same bound gives
+\begin{equation*}
+                  q_v^{-1/2}<|\alpha_{v,i}|<q_v^{1/2}.                    \tag{2.2}
+\end{equation*}
+
+There is a useful rank correction. Suppose unitary lists have been decomposed into cuspidal lists and one of rank $m$ has distinct integral exponents after adding $h$. Attach to the corresponding cusp twisted by $|\det|^{h+(m-1)/2}$. Its net shift in (2.1) is $h$. The correction depends on $m$ even though the resulting shift is common to all the pieces.
+
+\subsection{Algebraic characters and weights}
+
+All members are de Rham with distinct labelled Hodge--Tate weights at the places above $p$. Over CM fields I use \cite[Theorem 1.2.1]{AHTW}. For a totally real field take a CM quadratic split at all places over $p$ and ramified at a fresh good finite place away from $p$, by weak approximation of square classes. Its cyclic base change stays cuspidal. Indeed a splitting would give a quadratic self-twist ramified where the original representation is spherical, impossible by unramified local parameters. The infinity lists remain regular on restriction. Good comparison identifies the new Galois representation with the restriction of the old one and the completions above $p$ have not changed.
+
+At places over $p$ where the cusp is unramified this argument gives crystallinity. The semisimple Weil comparison gives trivial inertia, and (2.2) excludes an eigenvalue ratio $q_v$ or $q_v^{-1}$, so the Weil--Deligne monodromy operator is zero. One has the usual criterion for a de Rham representation to be crystalline. The fixed weights and good polynomials thus give a regular weakly compatible system \cite[\S{}5.1]{BLGGT}. For use away from $p$ at the finitely many bad places, semisimple Weil compatibility \cite[Theorem (1ss)]{Va} gives open inertia subgroups acting unipotently independently of the coefficient prime. One can kill the finite Weil inertia at these finitely many places by a single finite extension, using local approximation and normal closure. Over totally real fields one may make the same CM reduction split also at the place in question. One needs no comparison of the ranks of the bad monodromy operators.
+
+Semisimplicity persists under finite restriction and tensor operations. Indeed the connected algebraic image is reductive, finite restriction preserves its identity component and the finite component group causes no failure of complete reducibility in characteristic zero. The weights on restriction at an extending label are unchanged. In particular the decomposition on every finite restriction is multiplicity free, and different constituents have disjoint weight sets at each label. A finite twist of a constituent cannot be another constituent.
+
+Every character occurring in a tensor construction with duals, even after finite restriction, is algebraic Hecke in Galois normalization. This follows from local algebraicity of de Rham characters and class field theory, or \cite[Theorem 1.1]{BH} applied to the tensor construction. In particular a determinant is a line in an exterior power, and a multiplier of a nondegenerate pairing occurs as a quotient of a tensor square. I use this on fields of arbitrary signature. In the other direction an ordinary automorphic multiplier $d$ becomes algebraic on multiplication by $|\cdot|^{2h}$, since the duality expresses each exponent of $d$ as the sum of two exponents of $R$. Thus the automorphic duality gives a Galois duality for every member by the good polynomials.
+
+For a Hecke character $a$ write $a=a_0|\cdot|^{e(a)}$ with $a_0$ unitary and $e(a)$ real. A block determinant of dimension $j$ in \emph{unitary spectra} means its algebraic character multiplied by $|\cdot|^{-jh}$. The modulus exponent of an algebraic character is half-integral. Indeed its local modulus exponents are integral at real places and half-integral at complex ones, and coincide by the logarithmic unit theorem. The same half-integrality holds after the shift $-jh$. By (2.2) a line in the ambient list has exponent zero. Over a totally real field a plane determinant has integral exponent strictly between $-1$ and $1$, hence zero. The remaining character is finite order there, as its infinity type consists of signs and the finite conductor gives a ray class character. Over CM fields a unitary character can have infinite order.
+
+\subsection{Identities of spectra}
+
+At good places add lists by disjoint union, multiply by taking all pairwise products, and use $U^\vee$ for the reciprocal list. Set $\operatorname{End}U=UU^\vee$ and $\operatorname{Ad}U=\operatorname{End}U-1$. I use virtual differences. The local inverse Euler polynomial for $U$ is $\prod_{z\in U}(1-zq_v^{-s})$. List addition corresponds to multiplying $L$-functions, and subtraction to taking a quotient. Identities may be checked by traces at every positive power, since the power sums determine the multiplicities of nonzero entries. A constituent letter in these identities denotes the list after removing the common shift in (2.1). No continuation of the $L$-function of that constituent is inferred.
+
+Take a common finite set $S$ of omissions containing the infinite places, those above two and three, the ramified places, any coefficient places needed and all omissions in the analytic inputs. I compare incomplete products first in a common half-plane of convergence and take orders only for identities between meromorphic functions. A \emph{unit} at one has order zero there. I recall the following facts.
+
+\begin{enumerate}
+\item For unitary inputs the standard function of a cusp of rank greater than one is a unit at one. A Hecke character gives a unit unless trivial, when it gives a simple pole. A Rankin--Selberg product of cusps gives a simple pole precisely for a contragredient pair and otherwise a unit. These functions are units at real arguments greater than one. I use also isobaric uniqueness from comparison outside a finite set \cite[Lecture 4]{Co}.
+\item For a unitary cusp $P$ and a unitary character $\nu$, the twisted symmetric and exterior squares are nonvanishing at one \cite[Theorem 1.1]{Sh}. Their product is the Rankin square with the same twist. Thus a pole is simple, requires $P^\vee\simeq P\nu$, and belongs to exactly one of the squares if this duality holds. Both are units at real arguments greater than one by holomorphy there \cite[Theorems 5.2 and 6.2]{Be}, \cite[Theorem 7.1]{Ta} and the Rankin product. For rank $2m$ a pole at one of the twisted exterior square requires
+\begin{equation*}
+                             \omega_P\nu^m=1 .                            \tag{2.3}
+\end{equation*}
+This is \cite[Theorem 5.2 and the following remark]{Be}. If the character is an imaginary norm power, a nonzero exponent moves the possible pole away from one.
+\item For a unitary cusp $P$ of rank six, the partial exterior cube twisted by \textbf{one} copy of $\nu$ is holomorphic at one unless $\omega_P\nu^2$ is nontrivial quadratic. Even then it has at most a simple pole, and it is holomorphic at real arguments greater than one \cite[Theorem 3.2]{GiR}. For this use one may first remove a common imaginary central norm twist from $P$, absorbing its cube in $\nu$.
+
+\end{enumerate}
+Extra good omissions do not change the orders in the first two tests at or to the right of one, by (2.2). For the cube, deleting an Euler factor multiplies by a holomorphic polynomial in $q_v^{-s}$. I use only upper bounds on its pole order. In particular no nonvanishing at one for an exterior cube is needed.
+
+I use prime cyclic base change, descent, automorphic induction and the fibre and splitting theorems of \cite{AC}. For a cyclic step of prime degree $l$, a cuspidal input has noncuspidal change exactly when it is fixed by a nontrivial character of the step. Then $l$ divides its rank and the change consists of $l$ distinct cusps permuted transitively. Two cusps with the same cuspidal change differ by a character of the step. At good places change raises all roots to the residue degree, and at infinity I use the restriction of parameters.
+
+\subsection{Closed tests}
+
+The proofs repeatedly use the following argument. If a product of monic linear factors specified by algebraic Hecke characters divides an exterior polynomial at almost all good places, it does so for every member on the whole joint algebraic group with those characters. The remainder in monic division is polynomial in the input coefficients. Its vanishing transfers through the common algebraic data, then by Chebotarev to the compact image and by Zariski closure to the joint group. This works with multiplicities. On a maximal torus each character must agree identically with some product of weights, since a torus is irreducible. On the connected derived torus it must give weight zero. Adjoining characters leaves the projection of the connected derived group unchanged, by surjectivity on the original group and functoriality of commutators.
+
+Good polynomials and these comparisons persist after any fixed finite restriction by powering the roots. Equality on a density-one set suffices for equality of semisimple Galois representations by Chebotarev and characters. I use natural density for sets specified by excluding proper closed conditions on every component. Indeed any open subgroup of a compact image has algebraic closure containing the identity component. A polynomial defining such an exclusion cannot vanish identically on an open coset when chosen nonzero on that component. Its zero set has Haar measure zero in local analytic coordinates, by one-variable isolation of zeros and induction on the remaining variables using the coefficient series. Cover the closed exceptional set by finite congruence neighborhoods of measure tending to zero and use finite Chebotarev. The same conclusions therefore hold for Dirichlet density. Above a set of density zero the primes of any fixed finite extension have density zero by the norm inequality and the finite bound on the number of primes above a given one.
+
+\section{Low ranks and a summand of codimension two}
+
+\subsection{The binary and ternary cases}
+
+I include the lower-rank arguments to make the later changes of field independent of any irreducibility theorem for a general system. A member of a regular algebraic binary cusp is irreducible. Otherwise its two lines give unitary Hecke characters in the common shift by \S{}2.2, contrary to isobaric uniqueness.
+
+One needs a way to adjust infinity characters over a CM field. Suppose prescribed unitary characters at its complex places have product of finite image on the global units. The kernel there contains a congruence subgroup by Chevalley's theorem \cite[Theorem 1]{Ch}. Prescribe the inverse character on the residue image of the units and extend to the finite residue unit group by divisibility of the circle. On the infinite and finite unit id\`eles the combined prescription is now trivial on global units. Extend by triviality on the principal id\`eles and then by divisibility to the entire id\`ele group. The first domain is open, so the extension is continuous. Also, for a CM unit $u$, the quotient $u/\bar u$ is a root of unity by integrality and the absolute values of its conjugates.
+
+\begin{lemma}
+Every member of a regular algebraic ternary cusp over a totally real or CM field is irreducible.
+\end{lemma}
+
+\begin{proof}
+First suppose the field CM. A reducible member would have a line. Divide the unitary cusp by the corresponding unitary character and write the new good lists as $P=1+B$, with $b=\det B=\omega_P$. Since $b B^\vee=B$,
+\[
+                         P-bP^\vee=1-b.
+\]
+The standard functions on the left are units, so $b=1$. Thus $P$ is self-dual by good comparison. Its exponents are distinct integers since the line removed the shift to algebraic exponents in (2.1).
+
+By \cite[Theorem A]{RAd}, $P$ is the adjoint of a nondihedral binary cusp $f$, the possible quadratic twist being the trivial central character of $P$. Take $f$ unitary. At a complex place its two characters $\xi_1,\xi_2$ have ratio $(z/\bar z)^j$ for a nonzero integer $j$ by the adjoint parameters \cite{GJ}, \cite[Theorem M]{Ra}. Both are unitary. The product of the prescribed $\xi_2^{-1}$ over infinity has finite image on units. Indeed its square is a product of the angular ratios and inverse central components, both of finite image there. For the central character this follows from its finite conductor on finite units. Choose a Hecke character $\theta$ realizing the prescription.
+
+Now $f\theta$ has distinct integral exponents. Attach to $f\theta|\det|^{1/2}$, giving net shift zero. Its irreducible plane has no invariant traceless endomorphism by Schur's lemma. But these endomorphisms have the good spectra of $P$, hence by comparison with the original member divided by its Galois line they contain the trivial character. This contradiction proves the CM assertion. Over a totally real field make a CM quadratic change as in \S{}2.2. Reducibility would persist on restriction.
+\end{proof}
+
+\subsection{Cancellation of a self-dual block}
+
+\begin{proposition}
+In rank $n\geq3$ suppose a member is $W\oplus B$ with $\dim B=2$ and $W^\vee m\simeq W$ for a character $m$. Then $\det B/m$ has finite order and the cusp has an ordinary multiplier. If $B$ is strongly irreducible its determinant is a multiplier of the full member. If in addition $W$ has no nontrivial finite self-twist, $m=\det B$.
+\end{proposition}
+
+Here and below a multiplier on the Galois side corresponds to the ordinary automorphic multiplier after the doubled shift. The proposition works also on a finite restriction having a unitary cuspidal realization of the good lists in the same shift, whatever the signature.
+
+\begin{proof}
+Write $b=\det B$ and use $b,m$ in the unitary spectra, removing $2h$ from each. They are Hecke characters by \S{}2.2. Put $x=b/m$, $D=\operatorname{End}R$, $T=\operatorname{End}B$ and
+\[
+ \begin{aligned}
+ S&=\operatorname{Sym}^2 R/m, & S'&=m\operatorname{Sym}^2(R^\vee),\\
+ X&=\wedge^2 R/m, & X'&=m\wedge^2(R^\vee).
+ \end{aligned}
+\]
+The pure $W$ terms in $S+X'-D$ cancel by duality. The mixed terms on both sides of $S+X'$ versus $D$ are $WB/m$ and $WB/b$. The three pure $B$ terms are $x(T-1),x^{-1},-T$. Thus
+\[
+ \begin{aligned}
+ S+X'-D&=(x-1)T+x^{-1}-x,\\
+ S'+X-D&=(x^{-1}-1)T+x-x^{-1}.
+ \end{aligned}
+\]
+Add $x$ times the second line to the first and multiply by $x$. The result
+\begin{equation*}
+       xS+xX'+x^2 S'+x^2X-(x+x^2)D=(1-x)(1-x^2)                         \tag{3.1}
+\end{equation*}
+uses only functions of the original cusp and Hecke characters.
+
+By dualizing if needed arrange $e=e(x)\geq0$. The determinant relation $\omega_R^2=m^n x^2$ gives $e(m)=-2e/n$. The real shifts of the four numerator functions in (3.1), in order, are
+\[
+       (1+2/n)e,\quad (1-2/n)e,\quad (2-2/n)e,\quad (2+2/n)e .
+\]
+If $e>0$, both denominator shifts are positive as well. The left side gives a unit at one while the right has a zeta pole. Hence $e=0$.
+
+For $x=1$ the area form of $B$ and the given duality on $W$ give the result directly. If $x^2\ne1$ the right side has pole order one, or two if $x^3=1$. If $x$ is nontrivial quadratic, the right side vanishes as a virtual list but $x^2D$ has a simple pole. Since no denominator can vanish at one, in either case some numerator square has a pole. The four dualities that can result are
+\[
+                  R^\vee m x^j\simeq R,\qquad j=-1,1,2,-2
+\]
+respectively. Taking determinants gives $x^{nj-2}=1$ with $nj-2\ne0$. This proves finiteness.
+
+After restoring the shifts, good comparison gives the same duality on the member. On $W$ it gives $W x^j$ and on $B$ it gives $B x^{j-1}$. The labelled weights prevent an exchange of constituents under finite twists. A strongly irreducible $B$ has no nontrivial finite self-twist by Schur's lemma on the kernel of such a twist. Thus $x^{j-1}=1$ and $mx^j=b$. If $W$ also has no such twist, $x^j=1$ and $x=1$. Dualizing back preserves the conclusions.
+\end{proof}
+
+\begin{corollary}
+For a regular algebraic cusp of rank four without an ordinary multiplier, every member is irreducible.
+\end{corollary}
+
+\begin{proof}
+If there is a line, divide it out by twisting as in Lemma 3.1. Write $P=1+B$ with $B$ a ternary list of determinant $b$. Then
+\[
+                        P+bP^\vee-\wedge^2 P=1+b .
+\]
+The right has a pole, whereas on the left both standard functions are units and the denominator exterior square has no zero. This leaves only two planes. Either plane has its determinant as multiplier, so Proposition 3.2 gives the forbidden ordinary duality.
+\end{proof}
+
+\section{Hecke roots and finite restrictions}
+
+\subsection{A root at almost all places}
+
+\begin{proposition}
+Let $R$ be any unitary cuspidal representation of $\mathrm{GL}_6$ over any number field. Suppose a unitary Hecke character $c$ gives a Satake root at all but finitely many places. Then $\delta=\omega_R c^{-6}$ is nontrivial quadratic, $R\delta\simeq R$, and change to its quadratic field gives two conjugate ternary cusps.
+\end{proposition}
+
+\begin{proof}
+Twist by $c^{-1}$ and denote the resulting cusp by $P$. At good places write $P=1+B$ with five remaining entries of product $\delta$. One has
+\[
+ \begin{aligned}
+ \wedge^3P&=\wedge^2B+\delta\wedge^2(B^\vee),\\
+ \wedge^2 B&=\wedge^2 P-P+1 .
+ \end{aligned}
+\]
+Therefore
+\begin{equation*}
+ \wedge^3P=\wedge^2P+\delta\wedge^2(P^\vee)-P-\delta P^\vee+1+\delta .     \tag{4.1}
+\end{equation*}
+The two standard functions in the denominator are units at one. Both exterior squares in the numerator are nonvanishing. The last two terms give $\zeta_F^S(s)L^S(s,\delta)$, with at least a simple pole. By \cite[Theorem 3.2]{GiR} the exterior cube can have this pole only when $\delta$ is nontrivial quadratic, and then it is simple. Both exterior squares in (4.1) must therefore be units.
+
+Change to the field of $\delta$. At good places the root one persists by powering. The changed representation has trivial central character. If it were cuspidal the same argument over this field would give a contradiction. The cyclic splitting criterion now proves the proposition, including the asserted self-twist after undoing $c$.
+\end{proof}
+
+Two such character roots $c,c'$ must have $(c'/c)^{12}=1$ by applying the determinant condition twice. A repeated copy of the same root at almost all places is also impossible. Indeed $P=2\cdot1+U$ with $U$ of rank four gives
+\[
+            \wedge^3P-2\wedge^2P+3P-\delta P^\vee=4\cdot1-2\delta .
+\]
+Expand using $\wedge^3 U=\delta U^\vee$. The pole order on the right is at least two, while the left has order at most one.
+
+\begin{corollary}
+A member of a regular algebraic cuspidal six has no one-dimensional subrepresentation. The same holds after any prime cyclic tower along which the change stays cuspidal.
+\end{corollary}
+
+\begin{proof}
+A line gives a Hecke root unitary after restoring the analytic normalization by \S{}2.2. Proposition 4.1 and good comparison give a quadratic self-twist of the member. The line and its distinct twist must then both occur, with the same labelled weights. This contradicts regularity. On a tower use the restricted representation and its own line. Neither the comparison nor the argument with labels requires a new attachment theorem on that field.
+\end{proof}
+
+\subsection{Potential lines}
+
+Suppose henceforth in this section that one member $V$ is reducible. Its possible partitions are $2+4$, $3+3$ and $2+2+2$. Restriction to any open subgroup preserves reducibility.
+
+First let $L/F$ be Galois solvable with $L$ totally real or CM. Every subfield is then totally real or CM. Take a tower of prime cyclic steps to $L$ and suppose that $D'/D$ is the first step at which the cusp splits. If $l=[D':D]$, there are $l$ conjugate cusps of equal rank $6/l$, so $l=2$ or $3$. The infinity lists are disjoint at each label by regularity of the original list, also at a real to complex step. Apply the rank correction of \S{}2.1 to the unitary cusps over $D'$. Their members are irreducible by \S{}3.1 and distinct by the weights. Their sum is $V|_{G_{D'}}$ by comparison, and $G_D$ permutes them transitively by the good polynomials. A $G_D$-subrepresentation would select a stable sublist. This proves irreducibility over $D$, a contradiction.
+
+Now suppose a line occurs on some finite restriction. Choose a smaller open normal subgroup $H$ giving connected algebraic image, and consider a base constituent containing this line on $H$. Its restriction is multiplicity free with blocks permuted transitively, so consists of $j$ lines where $2\leq j\leq4$. The stabilizer of one is $G_D$ for a degree-$j$ extension $D/F$, acting on it by a de Rham character. Its conjugate lines span the constituent, which is the induction of this character. The normal closure of $D/F$ is solvable because its group embeds in the permutation group on $j$ letters.
+
+The character of $G_D$ is algebraic Hecke. Over each embedding of $F$ its $j$ infinity exponents are distinct. Indeed at an extending label of the field of $H$ these give the weights of the conjugate lines, up to a common sign convention. By the Weil--Artin theorem \cite[Lemma 2.3.4]{Pat}, the exponents are parallel if there is no CM subfield of $D$, and otherwise factor through the maximal CM subfield. Parallelism is impossible here. The maximal CM subfield contains $F$, since the compositum of a CM field with a totally real or CM field is CM. If it were proper in $D$, two extensions of one embedding of this subfield would give equal exponents over the same embedding of $F$. Hence $D$ is CM, as is its normal closure over $F$.
+
+The change to the solvable normal closure of $D/F$ is cuspidal by the preceding first-split argument. The line is stable there, contradicting Corollary 4.2. This proves absence of potential lines without a restriction on the signature of the field on which the line was first observed.
+
+\subsection{Arbitrary cyclic towers}
+
+At any stage $D$ reached by cuspidal changes, a nontrivial self-twist would, by determinants and taking a power, give one of prime order $l$. Transfer it to $V|_{G_D}$. By disjointness of the labelled weights each summand is fixed, so $l$ divides every summand dimension. The restriction remains reducible with no lines. Its partition thus contains a summand of dimension $l$, for $l=2$ or $3$. Rescale an intertwiner on this summand to have $l$th power one by Schur's lemma. The $l$ eigenvalues occur with equal multiplicities because the character has exact order $l$. Their eigenspaces are lines fixed by its kernel, contradicting \S{}4.2.
+
+It follows by induction that no first split can occur on any such tower. By Proposition 4.1 there is no unitary Hecke root at almost all places of any stage. This proves C(1).
+
+\subsection{The connected blocks}
+
+The plane and triple constituents are strongly irreducible, since a transitive permutation of equal-dimensional proper blocks of a prime-dimensional space would give potential lines. The only possible permutation in the restriction of $V$ to connected image is that a four separates into two exchanged planes. A strongly irreducible plane has connected derived group $\mathrm{SL}_2$. A strongly irreducible ternary has either $\mathrm{SL}_3$ or the rotation group $\mathrm{SO}_3$, by the lowest-dimensional irreducibles of simple Lie algebras.
+
+The latter possibility cannot occur here. In such a triple $T$ the line of invariant forms for the derived group is unique and is preserved by the whole image, giving a multiplier $m$. Put $c=\det T/m$. Then $c^2=m$, $c^3=\det T$ and $T/c$ has image in $\mathrm{SO}_3$. Every element there has eigenvalue one. Thus $c$ supplies a Hecke root for the six, unitary after the shift by (2.2) and half-integrality. This contradicts \S{}4.3. In particular the triples in a reducible six all have connected derived image $\mathrm{SL}_3$.
+
+\section{The orthogonal case}
+
+Assume the pole in Theorem B. The square test of \S{}2.3 gives $R^\vee d\simeq R$, so $\delta^2=1$ by determinants. I first treat $\delta=1$ over a CM field.
+
+\subsection{Recovering a cuspidal four}
+
+There is a discrete automorphic representation of split $\mathrm{GSpin}_6$ with standard transfer $R$ at the good places. I detail the two existence arguments because the descent theorem has a restriction on the multiplier.
+
+\begin{itemize}
+\item If $d$ is not a square of a Hecke character, apply Hundley and Sayag \cite[\S{}12, Main Theorem, even case]{HS} with one constituent and $n=3$. Their character $\omega$ is $d$, the pole condition uses $d^{-1}$, and their character determining the form of the group is precisely $\delta$.
+\item If $d=\eta_0^2$, then $R/\eta_0$ is a self-dual orthogonal cusp with determinant one. Use the simple generic parameter for split $\mathrm{SO}_6$. Its component group modulo the dual center is trivial since the standard parameter is simple, so the discrete multiplicity formula gives a member. Equivalently use Arthur's theorem in \cite[Definition 2.5.2 through Theorem 2.6.1]{GT} with multiplier $\eta_0^2$ to restore the twist. The two orientations have the same standard spectra.
+
+\end{itemize}
+The split group and the dual projection have the descriptions \cite[(2.7), (2.10), (2.25), (2.27)]{AsC}
+\[
+ \begin{aligned}
+ \mathrm{GSpin}_6&=\{(t,g)\in\mathrm{GL}_1\times\mathrm{GL}_4:t^2=\det g\},\\
+ \mathrm{GSO}_6(\mathbb C)
+   &\simeq(\mathbb C^\times\times\mathrm{GL}_4(\mathbb C))/
+                        \{(z^{-2},zI_4)\}.
+ \end{aligned}
+\]
+In the second line the standard representation is $(s,g)\mapsto s\wedge^2g$. It preserves the wedge pairing with multiplier $s^2\det g$, has the displayed kernel and has full image by dimension. The diagram involution preserves its isomorphism class.
+
+The first inclusion is normal with torus quotient. By Hiraga--Saito as in \cite[Lemma 5.1.1, Theorem 5.1.2 and (5.1.3)]{GT}, the discrete representation is obtained by restriction from a discrete representation of the product. If a trivial character on the connected real split center is required, remove its imaginary norm power by a character of the ambient product and then restore it. The first coordinate has nonzero power on that center. Thus there are a unitary character $\eta$ and a discrete unitary representation $P$ of $\mathrm{GL}_4$ such that, on good spectra,
+\begin{equation*}
+                              R_v=\eta_v\wedge^2 P_v .                     \tag{5.1}
+\end{equation*}
+
+By the classification of M\oe{}glin and Waldspurger \cite{MW}, the residual possibilities for $P$ have two shifts $\pm1/2$ of a unitary binary cusp or four shifts $\pm1/2,\pm3/2$ of a unitary character. In the first case the product of the two roots belonging to the positive shift has modulus $q_v^{-1}$ by the unitary central character. In the second case two positive shifts give modulus $q_v^{-2}$. Both contradict (2.2) for $R$. Hence $P$ is cuspidal. Kim's exterior-square transfer \cite[Theorem 5.3.1]{Ki} and isobaric uniqueness identify the transfer in (5.1) also at infinity. If starting with a twist of a cuspidal exterior-square transfer, one begins here, absorbing any real norm powers into the twist to make both inputs unitary.
+
+\subsection{Correcting the infinity type}
+
+At a complex place let $\xi_1,\ldots,\xi_4$ be the characters of $P$. Their pair products are unitary by (5.1) and temperedness at infinity of $R$. Thus every $\xi_i$ is unitary. Dividing pair products with one index in common shows that each $\xi_i/\xi_j$ is $(z/\bar z)^m$ for some integer $m$. All six pair sums of the first exponents are distinct. The original four exponents are therefore distinct, and no reflection about a common center preserves their list. Such a reflection would give two complementary pairs with the same sum. In particular $P$ has no ordinary essential self-duality.
+
+Choose one index, called $4$, at each complex place. The product of the $\xi_4^{-1}$ at infinity has finite image on global units. Its fourth power has this property by the central character and the integral angular ratios as in \S{}3.1. Choose a unitary Hecke character $\theta$ with these components. Now $P\theta$ has distinct integral exponents. Apply Corollary 3.3 to $P\theta|\det|^{3/2}$, and denote its member with net shift zero by $U$. The character
+\[
+                            \beta=\eta\theta^{-2}|\cdot|^h
+\]
+is algebraic because (5.1) now compares $\beta\wedge^2(P\theta)$ and $R|\det|^h$ with integral exponents in the exterior square and in the latter list. At every coefficient choice good comparison gives
+\begin{equation*}
+                        r_{\pi,\iota}\simeq \beta_\iota\otimes\wedge^2 U,   \tag{5.2}
+\end{equation*}
+where $\beta_\iota$ denotes the corresponding Galois character.
+
+\subsection{The Galois exterior square}
+
+I show that $\wedge^2 U$ is irreducible. For comparison, \cite[Theorem 1.1]{AR} treats cuspidality of the automorphic exterior square.
+
+If $U$ is strongly irreducible, the connected derived group on $U$ is $\mathrm{SL}_4$. Indeed the remaining four-dimensional irreducible actions are the standard of $\mathrm{Sp}_4$, the symmetric cube of the standard of $\mathrm{SL}_2$ and the tensor of two independent standard planes. Each preserves a unique line of forms, which would give an ordinary multiplier by \S{}2.2 and isobaric uniqueness. The standard exterior square of $\mathrm{SL}_4$ is irreducible.
+
+Otherwise the distinct blocks on restriction to connected image are transitively permuted. A system of two two-dimensional subspaces exchanged by the image gives a quadratic self-twist, by the operator equal to $1$ on the first space and $-1$ on the second. This self-twist passes to $P$. Over the quadratic field its change consists of two binary cusps $P_1,P_2$. The changed right side of (5.1) is the changed character times
+\[
+                 \omega_{P_1}\boxplus(P_1\boxtimes P_2)\boxplus\omega_{P_2}.
+\]
+The middle term is the binary tensor transfer \cite[Theorem M]{Ra}. The change of $R$ is either cuspidal or a sum of two ternary cusps. Neither can have a character summand, by isobaric uniqueness. This excludes the two-space system without any Galois attachment over the quadratic field.
+
+It remains possible that the blocks are four lines. The transitive permutation group on the four labels has order $4,8,12$ or $24$. In the first two cases its action on the three partitions into pairs has a fixed point by orbit sizes, giving the excluded two-space system. In the last two it contains the alternating group and is transitive on unordered pairs. The six pair characters on restriction are distinct, by (5.2) and regularity of the six. A subrepresentation must select an invariant subset of the pairs. Thus the exterior square is again irreducible.
+
+\subsection{Changing the base field}
+
+Over a totally real field with $\delta=1$ use a CM quadratic ramified at a fresh good place as in \S{}2.2. The symmetric-square pole persists. For a common sufficiently large set of omissions, the changed product is the original product times its quadratic twist by the unramified calculation. The latter has no zero at one by \cite[Theorem 1.1]{Sh}. The determinant condition persists, and irreducibility on restriction suffices. If given a transfer as in (5.1), take the fresh place good for both cusps so that both remain cuspidal.
+
+For nontrivial $\delta$ with field $D$ totally real or CM, change to $D$. The discriminant becomes trivial. In the cuspidal case the same product argument and the preceding proof apply. Otherwise the change consists of two conjugate ternary cusps. Their infinity lists are disjoint and regular. For each unitary ternary cusp $T$ use the input $T|\det|^{h+1}$, giving net shift $h$. Its member is irreducible by Lemma 3.1. The two members are distinct, sum to the restricted six and are interchanged, proving irreducibility over $F$. This proves Theorem B.
+
+\section{Connected groups and propagation of irreducibility}
+
+\subsection{When a reducible member coexists with an irreducible one}
+
+Suppose that there is a reducible member. Then \textbf{every irreducible member is strongly irreducible}. Indeed a failure would give transitively permuted blocks of equal size on restriction to a normal open subgroup with connected image. Two blocks give a quadratic self-twist. For three blocks, restrict first to the preimage of the alternating subgroup of the permutation group. This requires at most a quadratic extension, and the remaining transitive permutation group is cyclic of order three. The corresponding representation is induced from a stabilizer, hence is fixed by the cubic character. Either self-twist would pass to the cusp on that stage of the tower by good comparison, contradicting \S{}4.3. If there are six lines, pass to the field where they are stable. They are algebraic Hecke characters there, so their companions at the reducible member sum to its restriction by the good polynomials. This contradicts \S{}4.2. The field for the six lines need not be solvable.
+
+Consequently a single irreducible member which is not strongly irreducible already gives irreducibility at every prime.
+
+\subsection{Centred torus weights}
+
+I record a comparison that also applies to semisimple systems over general number fields, given common algebraic good polynomials, finite ramification, de Rhamness and distinct weights. Take two members and restrict to a common open normal subgroup giving connected algebraic images. Over the algebraic closure of each coefficient field diagonalize a maximal torus, obtaining an ordered subtorus of $\mathbb G_m^6$. Its defining character relations are integral. Its image by the finite quotient to unordered lists is closed and defined over $\mathbb Q$. Jordan decomposition and conjugacy of maximal tori identify this image with the closure of the characteristic polynomials of the group. The good polynomials on the extension are dense in it by Chebotarev. They are common algebraic data, so each rational defining equation transfers in both directions. The two quotient images agree. The inverse image is a finite union of permuted copies of either torus. By irreducibility and equality of dimensions the ordered tori agree up to permutation. In particular the weights have the same rational linear relations, also after subtracting their mean.
+
+Suppose one of the members $\rho$ is strongly irreducible. For a stable block $U$ of dimension $j$ of the other member $r$ on this subgroup, transfer its determinant as an exterior root to $\rho$. On the connected joint torus with this character, the determinant is one of the $j$-fold products by \S{}2.4. It is trivial on the derived torus. On the connected center it is the $j$th power of the scalar by Schur's lemma on $\rho$. Thus on a further open subgroup
+\begin{equation*}
+                         (\det U)^6=(\det r)^j.                             \tag{6.1}
+\end{equation*}
+Indeed the identity first holds with $\det\rho$ on the right and transfers back by class field theory. It holds on the connected algebraic image of $r$ by density. In particular each block has sum zero in the centred list. The connected center acts on each block by a scalar. By (6.1) the sixth powers of all these scalars agree, so the scalars agree by connectedness. Hence the rank of the centred weights is just the derived rank, for either member.
+
+I recall the short list of connected irreducible actions used below, up to duals and central isogeny. In dimension six the possibilities on the derived group are
+\begin{equation*}\label{eq:list62}
+ \begin{gathered}
+ \mathrm{SL}_6,\quad \mathrm{Sp}_6,\quad
+ \mathrm{SO}_6\ \text{via }\wedge^2\mathrm{SL}_4,\quad
+ \operatorname{Sym}^2\mathrm{SL}_3,\quad \operatorname{Sym}^5\mathrm{SL}_2,\\
+ \mathrm{SL}_2\otimes\mathrm{SL}_3,\qquad
+ \mathrm{SL}_2\otimes\mathrm{SO}_3 .
+ \end{gathered}                                                            \tag{6.2}
+\end{equation*}
+Here group names in a tensor or symmetric power stand for the standard actions. To see completeness, on the simply connected cover the irreducible is an exterior tensor product, so a product has dimensions $2$ and $3$. For a simple group the Weyl dimension formula is increasing in the fundamental-weight coefficients. For $A_1$ the dimensions are successive integers, and for $A_2$ the dimension at $(a,b)$ is $(a+1)(b+1)(a+b+2)/2$. In $A_3$ the fundamental dimensions are $4,6,4$ and every nonfundamental nontrivial highest weight has dimension at least ten. In $A_4,A_5$ only a standard or its dual has dimension at most six. In $C_2=B_2$ the fundamental dimensions are four and five, with the next at least ten. In $C_3$ they are six, fourteen and fourteen. The remaining simple types have minimum nontrivial dimension at least seven. This gives also the lists used in \S\S{}4--5.
+Figure~\ref{fig:architecture} summarizes how the exterior-cube filter and torus-weight analysis separate the reducible partitions from the seven connected irreducible actions of \eqref{eq:list62}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >=Stealth,
+  box/.style={draw=black!75, rounded corners=2.5pt, align=center, inner sep=5pt, line width=0.75pt},
+  root/.style={box, fill=blue!12, draw=blue!60!black, font=\footnotesize\bfseries, text width=9.0cm, minimum height=0.95cm},
+  compat/.style={box, fill=blue!8, draw=blue!55!black, font=\footnotesize\bfseries, text width=4.20cm, minimum height=0.95cm},
+  filt/.style={box, fill=black!7, draw=black!65, text width=9.5cm},
+  redbox/.style={box, fill=red!14, draw=red!65!black, text width=4.20cm, minimum height=3.10cm},
+  grnbox3/.style={box, fill=green!16, draw=green!50!black, text width=4.20cm, minimum height=2.95cm},
+  grnbox4/.style={box, fill=green!16, draw=green!50!black, text width=4.20cm, minimum height=3.10cm},
+  ambbox/.style={box, fill=orange!15, draw=orange!65!black, text width=4.20cm, minimum height=2.95cm}
+]
+\node[root] (top) at (-2.45, 0) {Regular algebraic cuspidal $\mathrm{GL}_6$ member $r_{\pi,\iota}$};
+\node[compat] (csys) at (4.95, 0) {Rank-6 compatible\\system \cite{GoII}};
+\node[filt] (ext3) at (-2.45, -1.80) {\textbf{Automorphic exterior-cube filter (Prop.~4.1 \& Cor.~4.2):}\\No $1$-dimensional subrepresentation on $G_F$ or any finite\\restriction; prime cyclic towers stay cuspidal with no self-twist.};
+
+\node[ambbox] (redp) at (-4.95, -4.65) {\textbf{Reducible partitions}\\[2pt]Only $3+3$, $2+4$, $2+2+2$\\(all blocks strongly irred.\\except $2+4$ with ord.\ mult.)};
+\node[grnbox3] (nondual) at (0, -4.65) {\textbf{Direct weight-propagation}\\[2pt]No ord.\ mult.: $\mathrm{SL}_6$, $\mathrm{SL}_2 \otimes \mathrm{SL}_3$,\\$\mathrm{Sym}^2\mathrm{SL}_3$; plus symplectic\\$\mathrm{Sym}^5\mathrm{SL}_2$ (\S6.3)};
+\node[ambbox] (dual) at (4.95, -4.65) {\textbf{Irreducible, with ord.\ mult.}\\[2pt]$\mathrm{Sp}_6$, $\mathrm{SO}_6$ (via $\wedge^2\mathrm{SL}_4$),\\and tensor $\mathrm{SL}_2 \otimes \mathrm{SO}_3$};
+
+\node[redbox] (redout) at (-4.95, -8.50) {\textbf{Controlled / Excluded}\\[2pt]Constancy \& $5$-cycle test\\(Thm~C); infinite adjoint\\trace degree (Thm~D $\Rightarrow$ Thm~A)};
+\node[grnbox4] (nonout) at (0, -8.50) {\textbf{All-prime propagation}\\[2pt]Torus-weight zero-sum test\\(Prop.~6.1 \& \S6.3) propagates\\strong irred.\ to \textbf{every} $p$};
+\node[grnbox4] (dualout) at (4.95, -8.50) {\textbf{Resolved by type}\\[2pt]Automorphic $\mathrm{Sym}^2$ pole:\\all $p$ ($\delta$ TR/CM, Thm~B)\\$\mathrm{SL}_2 \otimes \mathrm{SO}_3$: Prop.~9.1; \cite[Thms~F--G]{GoII}\\Galois $\mathrm{Sp}_6/\mathrm{SO}_6$: density-$1$ \cite[Thm~E]{GoII}};
+
+\draw[->, line width=0.8pt] (top) -- (ext3);
+\draw[->, line width=0.8pt] (ext3.south) -- ++(0,-0.35) -| (redp.north);
+\draw[->, line width=0.8pt] (ext3.south) -- ++(0,-0.35) -| (nondual.north);
+\draw[->, line width=0.8pt] (ext3.south) -- ++(0,-0.35) -| ([xshift=-0.85cm]dual.north);
+\draw[->, dashed, line width=0.85pt, blue!60!black] (csys.south) -- node[midway, fill=white, inner sep=2pt, font=\scriptsize, align=center, text=blue!55!black] {Torus weights (direct)\\\S6.2, \cite{GoII}} (dual.north);
+\draw[->, line width=0.8pt] (redp) -- (redout);
+\draw[->, line width=0.8pt] (nondual) -- (nonout);
+\draw[->, line width=0.8pt] (dual) -- (dualout);
+\end{tikzpicture}
+\caption{Logical architecture of the rank-six classification and exclusion arguments in this paper and its companion \cite{GoII}: for cuspidal $\mathrm{GL}_6$ representations, the automorphic exterior-cube filter of \S4 eliminates all potential lines, separating the three reducible partitions from the seven connected irreducible derived actions of \eqref{eq:list62}; general rank-six compatible systems \cite{GoII} enter directly via torus-weight and projective-cubic analysis.}
+\label{fig:architecture}
+\end{figure}
+
+
+\subsection{Starting without an ordinary multiplier}
+
+\begin{proposition}
+Suppose $R$ has no ordinary multiplier. If one member is irreducible, all are irreducible. If one is strongly irreducible, all are strongly irreducible.
+\end{proposition}
+
+\begin{proof}
+In view of \S{}6.1 it suffices to start with a strongly irreducible member. Any invariant bilinear form for its connected derived group is unique up to scalar. Its line would be stable under the full group and would give an ordinary multiplier by \S{}2.2. Thus the possible actions in (6.2) are the standard of $\mathrm{SL}_6$, the tensor of the standards of $\mathrm{SL}_2$ and $\mathrm{SL}_3$, and the symmetric square of the standard of $\mathrm{SL}_3$.
+
+In the first case a proper nonempty subset of weights cannot have sum zero. For the tensor a zero sum on the first factor requires equal counts of the two rows, and on the second equal counts of the three columns. The size must be divisible by six. Hence (6.1) excludes every proper block in these two cases.
+
+For the symmetric square write $u_1,u_2,u_3$ for the standard weights, with sole relation $\sum u_i=0$. The six weights are $2u_i,-u_i$. The four choices at index $i$ give distinct coefficients $0,2,-1,1$ on $u_i$. A zero sum requires all coefficients equal. Thus the only possible proper partition consists of the two triples $\{2u_i\}$ and $\{-u_i\}$. Each is indecomposable into smaller zero sums, and spans rank two. A corresponding irreducible block therefore has derived projection $\mathrm{SL}_3$. The joint derived rank is two, so the two projections must be related by an automorphism of the simple Lie algebra. Its ternary modules are identical or dual. The two triangles would agree up to sign, impossible since their sizes differ by a factor two.
+\end{proof}
+
+I also use the following consequence with no condition on duality. If one connected derived action is the symmetric fifth of a plane, every member is strongly irreducible. Indeed the centred weight rank is one with distinct weights proportional to $\pm1,\pm3,\pm5$. On a common connected restriction the derived algebra is $\mathfrak{sl}_2$. An odd-dimensional simple summand contributes a zero weight, while two even-dimensional ones repeat the weights $\pm1$ in the common coroot convention. Both are impossible.
+
+\section{Two ternary summands}
+
+Suppose a member has partition $3+3$, and call the summands $A,B$. They remain irreducible on finite restriction and each has connected derived action $\mathrm{SL}_3$ by \S{}4.4. Write $a,b$ for their determinants in the unitary spectra. The joint semisimple Lie algebra is a product or a graph, by simplicity of both projections. On a graph the two actions are identical or dual. The unique intertwining line for the derived group in $\operatorname{Hom}(A,B)$ or $\operatorname{Hom}(A^\vee,B)$ is stable under the full group. Thus there is a global twist relating the two, which is Hecke after the appropriate normalization. The independent case has no invariant form on the derived group, and so no ordinary multiplier for the cusp.
+
+\subsection{Two exterior-cube tests}
+
+First suppose $B=uA$. The character $u$ has infinite order since the two blocks have disjoint weights. Expanding the exterior cube using $\wedge^2 A=a A^\vee$ gives
+\[
+  \wedge^3R/a=1+u^3+(u+u^2)\operatorname{End} A .
+\]
+Since $\operatorname{End}R=(1+u)(1+u^{-1})\operatorname{End} A$, one has
+\begin{equation*}
+        (1+u)\wedge^3R/a=(1+u)(1+u^3)+u^2\operatorname{End} R.             \tag{7.1}
+\end{equation*}
+Interchange the triples if necessary so $e=e(u)\geq0$. From $\omega_R=a^2u^3$ one obtains $e(a)=-3e/2$. For $e>0$ the two cubes have positive shifts $3e/2$ and $5e/2$. For $e=0$ their exceptional characters $\omega_R\nu^2$ from \S{}2.3 are $u^3$ and $u^5$, of infinite order. In both cases the left side of (7.1) is holomorphic at one. The right side has a zeta pole and none of its other factors vanishes there. This excludes parallel triples.
+
+Next suppose $B=m A^\vee$. Then $\omega_R=m^3$, so $m$ is unitary, and $R^\vee m\simeq R$ by good comparison. If $b/a$ had finite order, change cyclically to kill it. The resulting cusp is still cuspidal by \S{}4.3. Use the same letters for the restricted lists. Now $a=b$, $a^2=m^3$, and $a$ is unitary. One has
+\[
+ \begin{aligned}
+       \wedge^2R&=(m^2/a)R+m\operatorname{End} A,\\
+       \wedge^3R&=2a+mR+(a/m)(\operatorname{Sym}^2R-m\operatorname{End} A).
+ \end{aligned}
+\]
+Indeed the mixed terms of the cube are $am(A^\vee)^{\otimes2}$ and $(a/m)A^{\otimes2}$. Their exterior parts sum to $mR$. Eliminating the endomorphisms gives
+\begin{equation*}
+       \wedge^3R/a=2\cdot1+2(m/a)R+
+                             (\operatorname{Sym}^2R-\wedge^2R)/m .          \tag{7.2}
+\end{equation*}
+The left side of (7.2) is holomorphic at one since $\omega_R/a^2=1$. On the right one has two zeta poles and two standard units. The two twisted square functions are nonvanishing and their product has a simple pole. The denominator therefore removes at most one pole. This contradiction shows $b/a$ has infinite order. On the original base the square pole for $m$ must be exterior, since a symmetric-square pole with $\omega_R=m^3$ contradicts Theorem B.
+
+\subsection{Propagating the partition}
+
+In this subsection transfer $a,b$ in Galois normalization, thus multiplying each of the preceding analytic characters by $|\cdot|^{3h}$. Their pair of linear factors divides the exterior-cube polynomial of every member by \S{}2.4, even when the two characters coincide.
+
+Every reducible member has no potential line. Consider its blocks on connected restriction. For three planes each weight is $\pm$ a standard weight on one $\mathfrak{sl}_2$ coordinate. Even if several planes share the coordinate, a zero sum has even size. For a plane and an irreducible four, neither block has a zero weight, and the weights of each block sum to zero. A zero triple would therefore need one plane weight and two weights of the four. If the four uses $\mathrm{SL}_4$ or $\mathrm{Sp}_4$, the plane factor is independent. For a symmetric cube or a tensor of planes, if the plane factor occurs in the four, every weight of the four is odd on that coroot. Two cannot cancel the single odd plane weight. Thus none of these systems has the required triple of weight zero. Every reducible member has partition $3+3$.
+
+An irreducible member would be strongly irreducible by \S{}6.1. In the dual case (6.1) applied to both triples would give finite order of their ratio, already excluded. In the independent case the two independent $\mathrm{SL}_3$ factors give torus rank at least four. Of the list (6.2), the standards of $\mathrm{SL}_6,\mathrm{Sp}_6,\mathrm{SO}_6$ have no zero triple, since their weights are the six standard weights with only the sum relation, or three independent opposite pairs. The tensors have no zero triple by parity on the plane factor. The two symmetric powers have derived rank at most two and total rank at most three including scalars. This contradicts the torus comparison of \S{}6.2. Hence there is no irreducible member.
+
+\subsection{The global labels}
+
+At a second member, the only triple products trivial on the derived torus are the two pure determinants. For independent factors this follows from the standard weights. In the dual case a mixed triple uses two distinct $u_i$ and one $-u_j$, or their negatives, with $\sum u_i=0$ the only relation. Such a sum cannot vanish.
+
+It matters that the determinants agree on every component. Work in the joint closure of the second member with the specified two characters. On any component fix one element and multiply it by the connected derived group. In the independent case the two matrices can be varied independently with their determinants fixed. In the dual case the first ranges over all matrices with its determinant and the second is given by the duality with fixed multiplier. One may thus take generic diagonal matrices in these descriptions. No mixed triple then gives either of the two prescribed constants. By divisibility with multiplicity the two values are precisely the two actual determinants. They were fixed throughout the variation, so this holds at the original element. Equality of the sums of the two characters on the full group identifies the unordered lists globally by linear independence of characters. Class field theory gives the common Hecke characters.
+
+Existence of an ordinary multiplier distinguishes the two types by \S{}7.1. If the determinant ratio has infinite order, the two values coincide only on a proper closed subset of each component. The same is true of any additional mixed occurrence, and of repeated roots. Outside this density-zero set each label thus selects a unique triple. Its polynomial is fixed by all coefficient automorphisms fixing the sextic and the determinant values. It is consequently defined over one number field and agrees across members there, away from the respective residue characteristics. This proves C(2).
+
+There is one more constraint on the dual case. Return to analytic determinants $a,b$. If $e(a)\ne0$, the inverse complex conjugate $1/\bar a=a|\cdot|^{-2e(a)}$ is again a triple product by unitarity. The exponent of the correction is integral, so it can be tested after restoring the triple shift. On each component it must agree identically with $a$ or $b$, by the same variation and irreducibility of the component. Agreement with $a$ on a component would make their ratio finite, impossible for the nonzero norm power. Thus $b/a=|\cdot|^{-2e(a)}$. This conclusion does not require either determinant to be unitary.
+
+\section{Planes and tests at a single place}
+
+\subsection{A coset trace identity}
+
+Suppose a member is a plane $A$ plus an irreducible four that fails to be strongly irreducible. The four restricts to two planes exchanged over a quadratic extension by \S{}4.4. Let $\eta$ be its quadratic character and $a$ the determinant of $A$ in unitary spectra. On the nonidentity coset the four and its dual both have trace zero. Thus
+\begin{equation*}
+                     (1-\eta)\operatorname{End}R=(1-\eta)R^{\otimes2}/a . \tag{8.1}
+\end{equation*}
+Indeed on this coset $\operatorname{tr}R^\vee=(\operatorname{tr}A)/a$, and on the subgroup both differences vanish. Apply this argument to the coset of \textbf{each power} to get the list identity. The two shifts in the numerator on the right cancel the determinant shift.
+
+Dualize if necessary to have $e(a)\leq0$. The left side of (8.1) has a simple pole because $\eta$ is not a self-twist by \S{}4.3. If $e(a)<0$ both Rankin products on the right are units. Thus $e(a)=0$ and neither Rankin product vanishes. A numerator pole is necessary, giving $R^\vee a\simeq R$, also upon returning from duals.
+
+The same test works in any rank for an order-$l$ character $\eta$, $l$ prime, which does not stabilize the cusp. Suppose the reciprocal trace is the original trace divided by a Hecke character $a$ at all good powers on which $\eta$ is nontrivial. Replace $1-\eta$ by $l-\sum_{i=0}^{l-1}\eta^i$. The left side has pole order $l-1$, and the same argument forces the multiplier $a$.
+
+In particular, whenever a member is a plane plus an irreducible four admitting a multiplier, the plane determinant is a multiplier for the whole six by Proposition 3.2. Any two multipliers on the four differ by at most a quadratic character. Their ratio would be a self-twist of order dividing four. Order four would give four one-dimensional eigenspaces for an intertwiner on the kernel, contrary to \S{}4.2.
+
+\subsection{Independent special linear groups}
+
+Assume now that $R$ has no ordinary multiplier. By Proposition 6.1 and \S{}7 it remains to compare members with planes, in the case that every member is reducible and none is $3+3$.
+
+In $2+4$ the four is strongly irreducible by \S{}8.1. Every four-dimensional action other than the standard of $\mathrm{SL}_4$ up to duality preserves a unique line of forms. Such a line gives a global duality on the four and Proposition 3.2 would give an ordinary multiplier for $R$. Therefore the four has $\mathrm{SL}_4$ and the plane $\mathrm{SL}_2$. Their Lie algebras are simple and nonisomorphic, giving the product.
+
+In $2+2+2$, two planes involving the same simple factor have isomorphic actions of the connected derived group. Their intertwining line gives a character twist $A_2=A_1u$. Then $A_1\oplus A_2$ has multiplier $(\det A_1)u$ by exchange. Proposition 3.2 again gives a contradiction. Hence the three factors are independent.
+
+Nor can two plane determinants have finite-order ratio. If so, make the cyclic change killing that ratio, factoring it into prime steps. The two planes now have the same multiplier, so their direct sum has it too. Apply Proposition 3.2 to the restricted representation using the changed cusp, still cuspidal by \S{}4.3. This gives an ordinary multiplier upstairs. It descends step by step. In fact at the top of each cyclic step the multiplier is unique by absence of self-twists, hence invariant, and descends as a character by cyclic descent for $\mathrm{GL}_1$. Compare the lower cusp with its dual times that descent. They agree after change, so differ only by a character of the step. Absorb that character in the multiplier. Reaching $F$ contradicts the hypothesis. Over a totally real field all plane determinants in unitary spectra are finite by \S{}2.2, so the three-plane case is excluded there.
+
+For clarity, even when an ordinary multiplier is allowed, Proposition 3.2 shows that two equal plane determinants in a three-plane decomposition force the third to be equal as well. Their sum has no nontrivial finite self-twist, by the disjoint weights and strong irreducibility. For two planes related by $u$ as above, the same argument gives the third determinant $(\det A_1)u$.
+
+\subsection{Uniqueness of the plane labels}
+
+Return to the case without an ordinary multiplier. Take the determinant characters of all the planes at one member in Galois normalization. Their linear factors divide the second exterior polynomial at every member. In $2+4$ the only pair of positions of sum zero on the derived torus consists of the two plane positions. In $2+2+2$ there are precisely three, one in each plane. A list of three factors cannot divide at a member of the first kind, so the partitions cannot coexist.
+
+In either fixed partition the component argument of \S{}7.3 applies. Vary each matrix independently through its fixed-determinant fibre by the standard special linear factors. The only constant pair products are the plane determinants. The prescribed and actual lists thus agree on every element with multiplicities, and their character sums give the same global labels. The complementary four determinant, when present, follows by division.
+
+In $2+4$ let $a$ be the unique plane determinant in unitary spectra. Unitarity sends the ambient roots at each good place to their inverse complex conjugates as a multiset. Thus $1/\bar a=a|\cdot|^{-2e(a)}$ is another pair-product test. It is legitimate after restoring the shift since $2e(a)$ is integral. Uniqueness forces $1/\bar a=a$, proving unitarity. In the three-plane case the operation may permute the three labels.
+
+As in \S{}7.3 a second matching pair for any plane label is a proper closed condition on every component, as is equality of any two distinct labels by their infinite-order ratio. Remove these events and repeated sextic roots. The selected plane polynomials on the remaining density-one set belong to the compositum of the good coefficient field and the fields of the Hecke characters, by uniqueness. The remaining four is obtained by division. The common polynomials are asserted on this set only. This proves C(3).
+
+\subsection{A five-cycle}
+
+Let $v$ be as in C(4), and write its six distinct roots in Galois normalization. An element $g$ cycling five of them and fixing the sixth fixes no product of two distinct positions. A pair involving the fixed root cannot work. Otherwise label the five cycled roots $r_i$ modulo five. Constancy of $r_i r_{i+j}$ for $j\ne0$ implies $r_i=r_{i+2j}$ by comparing with the pair starting at $i+j$. A fixed triple product would give a fixed pair product, either by removing the fixed root or by taking its complement in the five-cycle. These arguments allow coincidences among different products.
+
+An ordinary multiplier would give a value $d_v$ in Galois normalization preserving the list under $z\mapsto d_v/z$. This follows by taking a member away from the characteristic of $v$. Its multiplier is unramified there, since it occurs in a tensor square. At most two positions are fixed by the involution, so $d_v$ is a pair product in the splitting field. Its sixth power is the square of the sextic determinant and belongs to $E$. The order-five element $g$ acts trivially on the sixth roots of unity in the splitting field (since $|\operatorname{Aut}(\mu_6)|=2$). Thus $g(d_v)/d_v$ is a sixth root of unity fixed by $g$, with fifth power one. This gives a fixed pair product, impossible.
+
+If some member were reducible, by C(3) one could choose a reducible one away from the characteristic of $v$. Take the list $H$ of all plane determinants in the plane cases, or both triple determinants in $3+3$. Each gives a product of distinct positions at $v$. The list is invariant as an unordered list under $\operatorname{Gal}(\overline{\mathbb Q}/E)$. Indeed conjugate the monic divisibility of \S{}2.4. The conjugates are algebraic Hecke characters, obtained by conjugating the ideal values and permuting infinity labels, and the exterior polynomial is unchanged. Apply \S{}7.3 or \S{}8.3 with the conjugate list as the prescribed constants. In the present independent-factor cases the list is uniquely determined, with multiplicities. This proves invariance without assuming rationality of any single summand.
+
+The values at $v$ therefore form a stable list of size at most three. The element $g$ must fix each distinct value, contrary to the product calculation. An irreducible quintic factor supplies such an element by transitivity on its five roots and Cauchy's theorem. The same test works for an irreducible sextic with a five-cycle.
+
+\subsection{A primitive group}
+
+A primitive permutation group on six letters is transitive on unordered pairs. Otherwise one orbit graph or its complement is regular of degree one or two. A matching and two triangles give invariant blocks, as does a six-cycle by its opposite pairs.
+
+The augmentation space of $\mathbb Q^6$ is therefore irreducible. The orthogonal projection onto an invariant rational subspace is symmetric with constant diagonal and constant off-diagonal entries, hence scalar on the augmentation space. If two distinct subsets of equal size had equal root products, their incidence-vector difference would be a nonzero multiplicative relation in that space. Its translates span, so clearing denominators shows that every ratio of roots is a root of unity. Then a common positive power of every root has the same value in $E$, and the splitting field is contained in a radical extension after adjoining roots of unity. Its group would be solvable. A finite solvable primitive group has prime-power degree, since a minimal nontrivial normal subgroup is elementary abelian and transitive, hence regular. This is impossible in degree six.
+
+All subset products of a given size are thus distinct. An ordinary multiplier would give two equal pair products by its involution, so is excluded. The invariant list in \S{}8.4 now specifies actual subsets uniquely. In $2+4$ it gives an invariant pair, and in the other two partitions an invariant system of proper blocks. This contradicts primitivity and proves C(4).
+
+\section{The tensor of a plane and a rotation representation}
+
+I isolate an ambiguity in (6.2) that cannot be resolved by formal characters alone. I use \emph{weakly compatible} in the sense of \cite[\S{}5.1]{BLGGT}. In particular the good polynomials are common over a number field, the Hodge--Tate multisets are fixed at every label, the members are de Rham and they are crystalline at good places above the coefficient prime. I require semisimplicity, regularity and the following inertia condition. After one fixed finite extension the inertia at each bad place away from the coefficient characteristic acts unipotently throughout the system. The automorphic systems of \S{}2 satisfy these conditions.
+
+\begin{proposition}
+Let such a rank-six system have one member whose connected derived action is the tensor of the standard plane of $\mathrm{SL}_2$ and the standard triple of $\mathrm{SO}_3$. Over a totally real field every member is strongly irreducible with that action. Over a CM field the same holds provided there are irreducible members at arbitrarily large primes and at all sufficiently large places the conjugate of the member is its dual up to a character. In particular this applies to systems of polarized cusps over CM fields.
+\end{proposition}
+
+\subsection{The two possible actions}
+
+The starting member has the form $A\otimes C$ for genuine representations $A$ of dimension two and $C$ into $\mathrm{SO}_3$. Indeed the full image normalizes the connected derived group $\mathrm{SL}_2\times\mathrm{SO}_3$. The factors cannot be exchanged, since only one has a nontrivial center. Their automorphisms are inner, and the centralizer in the six-space is scalar. Thus the normalizer lies in the image of $\mathrm{GL}_2\times\mathrm{SO}_3$ under the faithful tensor action. Projection gives the asserted factors. The ternary occurs in the endomorphisms of the six as the Lie algebra of the second factor, and $A$ occurs in the tensor of the six with $C$. Thus both are de Rham. The multiplier $d=\det A$ is algebraic Hecke, giving a duality on every member by comparison. All notation in this section is in Galois normalization.
+
+The centred weights, in additive notation, are
+\begin{equation*}
+                      \pm x,\quad \pm(x+y),\quad\pm(x-y)                  \tag{9.1}
+\end{equation*}
+with $x,y$ independent. By \S{}6.2 these persist, every connected block has centred sum zero, and the derived rank is two. No block permutation is possible. Indeed a cycle of length $j>1$ would force two eigenvalues with ratio a primitive $j$th root of unity on an open coset. On the cyclic portion conjugate by the diagonal operator with successive powers of this root on the blocks to see the invariance under scaling. This gives a closed condition on the full polynomial, allowing all primitive $j$th roots, so it transfers via good places on the conjugacy saturation of the coset. On the starting member every coset is dense in a translate of the identity component by a scalar, by the normalizer description. A generic torus element there has no such ratio, a contradiction. Thus the blocks are individually stable.
+
+An irreducible member must have the indicated tensor action, by rank and self-duality in (6.2). In a reducible member every block has even dimension by the $x$-coordinate. Three plane blocks would use three distinct simple factors because the three opposite pairs in (9.1) are mutually nonparallel. This exceeds the rank. In $2+4$ the plane gives a simple quotient of rank one, so the derived Lie algebra is $\mathfrak{sl}_2\oplus\mathfrak{sl}_2$. The four uses both factors since its weights span rank two. It is the tensor of two standard planes. The plane block has weights $\pm x$. Indeed in the tensor of two standards, adding the first standard as a separate block makes its two weights the midpoints of opposite edges of the four-weight parallelogram. The only nonvertices of the convex hull in (9.1) are $\pm x$.
+
+\subsection{Recovering the second factor}
+
+Write the split member as $A\oplus W$, with $\dim A=2$. Each summand is strongly irreducible and must correspond to itself under duality, by dimension. Uniqueness of its multiplier follows from the absence of self-twists by Schur's lemma on the kernel. Thus $d=\det A$. On the connected derived group,
+\[
+                   \operatorname{Hom}(A,W)
+                      \simeq (1\oplus\operatorname{Ad} A)\otimes U ,
+\]
+where $U$ is the standard of the other factor, viewed on the simply connected cover. The two terms have dimensions two and six and are irreducible. The unique plane $B$ in this Hom space is stable under the full group. Evaluation $A\otimes B\to W$ is nonzero and equivariant, hence an isomorphism. Thus $B$ is an actual strongly irreducible plane and $W$ has multiplier $d\det B$. By uniqueness,
+\begin{equation*}
+                \det B=1,\qquad A\oplus W\simeq A\otimes(1\oplus B).       \tag{9.2}
+\end{equation*}
+This recovers the missing factor without lifting a projective representation. In the irreducible case the determinant of its plane factor also equals $d$ by the same uniqueness.
+
+Write $C=1\oplus B$ in (9.2), retaining $C$ for the rotation representation in the irreducible case. At a good place the six roots in both cases have the shape
+\begin{equation*}
+                       a,\ az,\ a/z,\ b,\ bz,\ b/z .                      \tag{9.3}
+\end{equation*}
+For generic values exactly two nonidentity ratios of ordered roots occur four times, namely $z,z^{-1}$. Within each row of three the two adjacent steps have the same ratio. The extreme ratios $z^{\pm2}$ occur twice in total. Between rows $a/b$ occurs three times, $(a/b)z^{\pm1}$ twice each and $(a/b)z^{\pm2}$ once each, with the corresponding inverse ratios. Exclude extra coincidences and repeated entries. These conditions are proper on every starting component because $a/b$ and $z$ vary independently on its torus. By \S{}2.4 the remaining set has density one.
+
+On this set any description (9.3) must use the same unordered pair $z,z^{-1}$, since it already accounts for four occurrences of each ratio. The ternary polynomial with roots $1,z,z^{-1}$ is therefore defined over the ambient good coefficient field and is common to all the members away from their coefficient characteristics. One has not assumed compatible systems for $A$ or $B$.
+
+\subsection{Choosing a large prime}
+
+I spell out the residual input. Apply \cite[Theorem 3.12(v)]{Hu} to a semisimple ambient Serre compatible system given by a fixed tensor construction of the system, here the endomorphisms or their symmetric square. The ambient construction has common good polynomials and is semisimple by reductivity. It admits models over completions after a finite coefficient enlargement for the original system \cite[Lemma 5.3.1(3)]{BLGGT}. At large primes $\ell$, bounded crystalline weights at the unramified places above $\ell$ give bounded tame inertia weights after one fixed twist by Fontaine--Laffaille, as in \cite[proof of Theorem 4.1]{Hu}. The fixed bad inertia condition persists under these operations. After the fixed extension the reductions of inertia away from $\ell$ are unipotent, hence form a normal $\ell$-group in the local image and act trivially on the local semisimplification. This verifies the two hypotheses in \cite[\S{}3.4]{Hu}. Consequently, at every sufficiently large place, any subrepresentation on which the connected group acts irreducibly and is of type A remains residually absolutely irreducible over the maximal abelian extension, in particular over $F(\zeta_\ell)$. Here type A refers to all simple factors of the derived group. The subrepresentations may vary with the place.
+
+Over a totally real $F$ a split at a sufficiently large place is impossible. Indeed $\operatorname{Sym}^2 B$ in (9.2) occurs in the symmetric square of the endomorphisms of the six, and has irreducible connected action of type $A_1$. Its reduction is irreducible over $F(\zeta_\ell)$ by the preceding paragraph. Symmetric square commutes with reduction on a stable lattice. The plane $B$ is crystalline above $\ell$ and its weights are bounded differences of the original ones. They are distinct at each label, since a repetition would occur also in $A\otimes B$. Take $\ell>7$ unramified in $F$ and large enough that every gap is less than $(\ell-2)/2$. Proposition 2.5 of \cite{CG} then gives total oddness of $B$, contradicting $\det B=1$.
+
+Choose one sufficiently large irreducible member, now also allowed in the CM case by the hypothesis, which follows for polarized cusps from \cite[Theorem 1.4(i)]{Hu}. Its $C$ has connected image closure $\mathrm{SO}_3$ and is crystalline above $\ell$ as a summand of the endomorphisms. Its weights are distinct by the tensor decomposition and have the form $-k,0,k$ with $k>0$ at each label. They are uniformly bounded by the original weight differences. The same residual input, applied now to $C$ itself in the endomorphisms, gives residual irreducibility over $F(\zeta_\ell)$.
+
+\subsection{Potential automorphy of one triple}
+
+Set $F_0=F$ in the totally real case and $F_0=F^+$ otherwise. In the CM case $C^c\simeq C$. Indeed compare the multiplicity-four ratios on the density-one set of \S{}9.2 intersected with its conjugate. A twist does not change ratios and duality inverts them. The conjugate duality of the six thus gives the same ternary polynomials, proving the assertion by Chebotarev. Fix a lift of $c$ of order two. An intertwiner normalizes the dense rotation group, and its automorphism is inner. The implementing element of $\mathrm{SO}_3$ is unique by triviality of the center and squares to one. Assign this element to the lift of $c$ to extend $C$ to $G_{F_0}$.
+
+Denote the resulting representation by $C_0$, taking $C_0=C$ in the totally real case. It is finitely ramified, and crystalline above $\ell$ since any nonsplit local extension used here is unramified. Crystalline periods descend by unramified Galois descent. The distinct weights are unchanged and the residual cyclotomic irreducibility follows by restricting to $G_{F(\zeta_\ell)}$. The symmetric pairing of multiplier one gives a totally odd polarization in the convention of \cite[\S{}2.1]{BLGGT}. This uses the sign of the pairing and the even multiplier.
+
+Choose $\ell\geq8$ large enough for the bounded weight intervals to have length at most $\ell-2$. By \cite[Lemma 1.4.3(2)]{BLGGT} the representation is potentially diagonalizable. Their Corollary 4.5.2 gives a Galois totally real extension $M_0/F_0$ over which it is automorphic for a regular algebraic ternary cusp. Put $M=M_0 F$. In the CM case make the quadratic change to $M$. A quadratic self-twist in rank three is impossible by determinants, so the change is cuspidal. This gives a regular ternary cusp realizing $C|_{G_M}$.
+
+At \textbf{any} other coefficient choice take the corresponding ternary member over $M$, extending the chosen embedding of the common coefficient field. It is irreducible by Lemma 3.1. Its polynomials agree with the restricted $C$ at that choice on the density-one set of \S{}9.2, by the equality at the chosen large prime and by powering to pass to $M$. Thus the two representations coincide by semisimplicity and Chebotarev. A split would give $1\oplus B$ even on restriction. This contradiction proves Proposition 9.1.
+
+\section{Degrees of the adjoint traces of a plane}
+
+\subsection{The simple groups at large primes}
+
+Let $\pi$ be polarized and suppose $V$ is a reducible member. Hui's theorem \cite[Theorem 1.4(i)]{Hu} gives irreducibility at all sufficiently large places. By Theorem C there is an ordinary multiplier $d$ and $V$ has a plane. Denote by $d_*$ the algebraic character $d|\cdot|^{2h}$ and also its Galois realizations. By \S{}6.1 the large members are strongly irreducible. The ordinary duality leaves only the standard groups $\mathrm{Sp}_6,\mathrm{SO}_6$, the symmetric fifth and the plane times a rotation triple in (6.2). The last two are excluded by \S{}6.3 and Proposition 9.1. Thus the connected derived group at every sufficiently large place is one of the two standard groups. The argument does not require that the choice between them be independent of the prime.
+
+Fix a finite extension $D/F$ and a plane $A$ of $V|_{G_D}$. It has determinant $d_*$ up to a finite character on $G_D$. Indeed transfer the determinant of $A$ as a root of the exterior-square polynomial to a large member restricted to $D$. On the connected joint group, the derived weights are three independent opposite pairs. A pair giving the character has to be opposite. The product then agrees with $d_*$ also on the scalar center, so the ratio has finite order. Transfer this assertion back by class field theory. Choose a finite Galois extension $D'/D$ killing this ratio.
+
+\subsection{A split coefficient prime and a cubic field}
+
+Let $M$ be an arbitrary number field containing the good polynomial coefficients and the good values of $d_*$. One may first enlarge it for the realizations in \cite[Lemma 5.3.1(3)]{BLGGT}. Choose an arbitrarily large odd prime $\ell$ completely split in a normal closure of this enlargement, and an embedding in $\mathbb Q_\ell$. The large member $\rho$ is realized on a six-dimensional $\mathbb Q_\ell$-space. The line of pairings with multiplier $d_*$ is defined there by linear algebra and uniqueness. The form is alternating or symmetric according to the derived action.
+
+For the symmetric form one may choose a unimodular lattice after scaling the form. Indeed $\mathrm{SO}_6$ has type $A_3$. Apply the residual argument of \S{}9.3 to the original system. At the chosen large prime the reduction is absolutely irreducible. A stable lattice and its dual are stable since the multiplier takes unit values by compactness. Scale one into the other with nonzero reduction. Irreducibility on the target and Nakayama's lemma give equality. Rescaling the form gives the claim. For an alternating form all nondegenerate forms are equivalent over $\mathbb Q_\ell$.
+
+Shrink $G_{D'}$ further if necessary, keeping it open normal in $G_D$, to land in the connected algebraic group of $\rho$. Its image contains an identity neighborhood in the $\mathbb Q_\ell$-points of the derived group. To see this, take the closure of the commutator of the compact image. Its Zariski closure is the full connected derived group by density and the commutator morphism. Its $\ell$-adic Lie algebra is nonzero, since a zero-dimensional compact analytic group is finite. It is invariant under the dense image, hence is an ideal in the Lie algebra of the derived group. Both $\mathfrak{sp}_6$ and $\mathfrak{so}_6$ are absolutely simple, so it is the full Lie algebra. The closed subgroup theorem gives openness. Complete splitting was used here to work over $\mathbb Q_\ell$ itself.
+
+Let $U/\mathbb Q_\ell$ be the unramified cubic field. On $U^2$ take the trace to $\mathbb Q_\ell$ of the standard alternating form or the symmetric form $\operatorname{diag}(1,-c)$, with $c$ a unit of $\mathbb Q_\ell$. In the symmetric case the integral trace lattice is unimodular. Its determinant class is $-c$, since the trace determinant occurs twice and the second factor contributes $(-c)^3$. Choose $c$ to match the given form. Unimodular symmetric forms of the same dimension and determinant class are isometric over $\mathbb Z_\ell$: first use the finite-field classification, then lift the matrix isometry successively using invertibility of two. In the alternating case take $c=1$.
+
+For $b\in U$ the $U$-linear endomorphism
+\[
+                        Z_b=\begin{pmatrix}0& cb\\ b&0\end{pmatrix}
+\]
+is traceless and skew for the chosen form. Take $b$ sufficiently small with three distinct conjugate squares, for instance by scaling a generator of the cubic field by a high power of $\ell$. Its square still generates the field by the degree. The exponential lies in the prescribed identity neighborhood. Its six eigenvalues are
+\[
+                   \exp(\pm\sqrt c\,b_i),\qquad 1\leq i\leq3,
+\]
+where $b_i$ are the conjugates of $b$. They are distinct for sufficiently small $b$. The sums $s_i$ of the opposite pairs lie in $U$ and are distinct, since $\exp(y)+\exp(-y)-2$ is an analytic function of $y^2$ with linear coefficient one and is injective near zero in that variable. They are permuted cyclically. The same holds for $s_i^2-1$, since $s_i$ are near two. One has produced an irreducible cubic for the three traceless adjoint values.
+
+\subsection{Returning to good places}
+
+For an element of the chosen subgroup the characteristic polynomial of $\rho$ has the form
+\begin{equation*}
+             P(X)=X^3 C(X+d_*/X),\qquad C(Y)=\prod_{i=1}^3(Y-s_i),         \tag{10.1}
+\end{equation*}
+where the paired products are $d_*$ and $s_i$ are the pair sums. This follows on a torus and hence on the connected group. In (10.1) the coefficients of $C$ are recovered successively from the highest coefficients of $P$ and $d_*$. Consequently the cubic
+\begin{equation*}
+                         \prod_{i=1}^3\big(Y-(s_i^2/d_*-1)\big)            \tag{10.2}
+\end{equation*}
+also has its coefficients in $M$ at good primes. On the derived elements used in \S{}10.2 the multiplier equals one.
+
+The conditions that the sextic be separable and (10.2) irreducible over $\mathbb Q_\ell$ are open at the constructed element, by stability of the factorization of a separable polynomial over a local field. They are invariant under conjugation by $G_D$. Take a nonempty open subset in the chosen subgroup satisfying them and saturate by conjugacy. A finite quotient and Chebotarev give a positive-density set of good primes \textbf{of $D$}. These may be intersected with any prescribed Dirichlet density-one set. At each such prime the pair for $A$ has product $d_*$ and therefore is one of the three opposite pairs by distinctness of the roots. Its adjoint trace is a root of (10.2). Since $M$ embeds in $\mathbb Q_\ell$, the cubic is irreducible over $M$, including the original $M$ before enlargement.
+
+Adjoin that trace to the original $M$ and repeat, taking a new split auxiliary prime each time. After $r$ steps the field degree over $M$ is $3^r$. This proves the trace assertion of D. In particular the plane cannot become automorphic up to scalar twist on any finite extension with algebraic adjoint traces in a fixed number field.
+
+There is a shorter direct contradiction if a plane has a compatible binary realization. Transport that plane to one large prime. Its monic polynomial divides the sextic on all good classes and hence on the joint group by \S{}2.4. A simple ideal of the connected derived Lie algebra mapping onto $\mathfrak{sp}_6$ or $\mathfrak{so}_6$ acts trivially on the plane by dimension and simplicity. The corresponding connected subgroup thus projects onto the full derived group on the six and acts trivially on the plane. A generic torus element has no eigenvalue one on the six, contradicting divisibility by $(X-1)^2$. This argument only needs the one plane, even if its complement has no known realization.
+
+\section{Signs, modularity and quadratic descent}
+
+\subsection{The real sign}
+
+Suppose $F$ is totally real, $\pi$ is polarized and $V$ is a reducible member. Use the ordinary multiplier $d$ given by the polarization in the unitary normalization. At a real place the parameter of $R$ consists of three real Weil planes. Indeed its characters on $\mathbb C^\times$ are distinct and occur with their conjugates. A real one-dimensional constituent would restrict to angular index zero, which by regularity has multiplicity at most one and so cannot occur in even dimension. Write the three positive angular indices as $2u_i$. Then $u_i+h$ is integral for each $i$, so $2(u_1+u_2+u_3)+3\equiv 6h+3\equiv 2h+1\pmod 2$. A lift $j$ of conjugation exchanges the two characters in each plane and has square $-1$, so its determinant there is $(-1)^{2u_i+1}$. Consequently at each real place $v$,
+\begin{equation*}
+                          \omega_{R,v}(-1)=(-1)^{2h+1}.                    \tag{11.1}
+\end{equation*}
+
+The sign of $d_v(-1)$ is independent of $v$ by polarization. The discriminant $\delta=\omega_R/d^3$ is quadratic or trivial by determinants and has constant sign at the real places by (11.1). Its field, if nontrivial, is therefore totally real or CM. A symmetric-square pole for $d^{-1}$ would contradict Theorem B. The simple Rankin pole and nonvanishing of both squares force the exterior-square pole. By \cite[Theorem 5.2 and following remark]{Be}, in the form (2.3), one has $\omega_R=d^3$. Since three is odd, $d_v(-1)=(-1)^{2h+1}$.
+
+For any plane $A$ on the original field, its determinant $a$ in unitary spectra has finite order by \S{}2.2, and so does $d$ by the same algebraicity and unitarity. The duality pairs $A$ with $A(d/a)$. As the twist is finite, disjointness of the labelled weights forces this to be the same plane. Strong irreducibility gives $a=d$. Thus its Galois determinant corresponds to $d_*=d|\cdot|^{2h}$. At $v$ the archimedean component of $d_*$ is $d_v(x)|x|^{2h}$. In forming the $p$-adic realization, remove the algebraic character $x^{2h}$ at this real place and transfer that algebraic factor to the places over $p$. On the id\`ele with $-1$ at $v$ and $1$ elsewhere, the remaining real character is $d_v(-1)(-1)^{-2h}$. Hence
+\[
+                 \det A(c_v)=d_v(-1)(-1)^{2h}= -1.
+\]
+This proves total oddness and completes D. The computation takes place at the prime of the proposed exception.
+
+Two consequences over totally real fields illustrate the force of the trace obstruction. For $p\geq7$ such a plane cannot be both potentially diagonalizable at all places above $p$ and residually absolutely irreducible over $F(\zeta_p)$. The alternating determinant pairing and the sign just proved would give potential automorphy over a totally real extension by \cite[Corollary 4.5.2]{BLGGT}. This includes the crystalline unramified range of their Lemma 1.4.3(2). Also, at an odd prime completely split in $F$ the two conditions of residual modularity and residual absolute irreducibility over $F(\zeta_p)$ are incompatible with such a plane by \cite[Theorem 4.7]{Tu}. In this application de Rhamness gives potential semistability and the weights are distinct. In either case the adjoint traces over the field of realization would lie in one number field.
+
+\subsection{The rational field}
+
+Over $\mathbb Q$ the plane is continuous, irreducible, odd, unramified outside finitely many primes and de Rham at $p$ with two distinct Hodge--Tate weights. For $p\geq5$ apply \cite[Theorem 1.0.4]{Pa}, and for $p=3$ apply \cite[Theorem 1.0.2]{Zh}. They give a cuspidal eigenform up to twist. The adjoint removes the twist and its good traces lie in the coefficient field of the form. This contradicts Theorem D. Equivalently use the joint group argument of \S{}10.3, since any character twist between two de Rham representations here is itself de Rham by the intertwining line and hence has companions.
+
+For $p=2$ the additional statement used is exactly that a continuous irreducible odd two-dimensional representation of $G_{\mathbb Q}$ over $\overline{\mathbb Q}_2$, finitely ramified and de Rham at two with distinct weights, is a Tate twist of one attached to a classical cuspidal eigenform \cite[Theorem 1.1]{OA}. Under this input the same contradiction applies. This is the sole use of that preprint.
+
+\subsection{An imaginary quadratic field}
+
+Let $F/\mathbb Q$ be imaginary quadratic. Suppose $\pi$ polarized and $V$ reducible. As in \S{}10.1 there is an ordinary multiplier $d$. Combining the two dualities gives
+\[
+                              R^c\simeq R\eta
+\]
+with $\eta$ a unitary character of $F$. By \S{}4.3 there is no nontrivial self-twist, so $\eta\eta^c=1$. One needs more than this last identity to descend a twist.
+
+Write the infinity characters of $R$ as $(z/|z|)^{2u_i}$ at the single complex place. Since conjugation negates these exponents, the angular exponent of $\eta$ is $-2(u_i+u_j)$ for some $i,j$. It is even since $u_i+h,u_j+h,2h$ are integers. Thus $\eta_\infty(-1)=1$. The restriction of $\eta$ to the id\`ele classes of $\mathbb Q$ kills norms by $\eta\eta^c=1$. The only nontrivial possibility is the quadratic character of $F/\mathbb Q$, which is negative at the real sign. Hence the restriction is trivial.
+
+Write $C_F$ for the id\`ele class group. The map $x\mapsto x/x^c$ on $C_F$ has kernel the image of $C_{\mathbb Q}$ by Hilbert 90 on $F^\times$. The image is compact since the real scale can be removed using $C_{\mathbb Q}$ and the norm-one id\`ele class group is compact. Thus the prescription $x/x^c\mapsto\eta(x)$ is a well-defined continuous character on a closed subgroup. Extend it to a unitary character $\theta$ on $C_F$ by character extension for locally compact abelian groups. Then $\eta=\theta/\theta^c$. One may remove the single imaginary norm power at infinity by a $c$-invariant global norm twist.
+
+Now $R\theta$ is invariant and descends to a cusp $P$ over $\mathbb Q$ by cyclic descent. Its infinity exponents on the complex Weil subgroup are distinct and lie in a single translate of $\mathbb Z$ by $0$ or $1/2$. Choose a real norm twist to land in $5/2+\mathbb Z$, giving a regular algebraic cusp on the base. Relative to the original $\pi$ on $F$, the total twist upstairs is algebraic, since it translates both sets of archimedean exponents by integers. The new member on $F$ is therefore a twist of $V$.
+
+The ordinary multiplier $d\theta^2$ upstairs is invariant by uniqueness and descends as a Hecke character by cyclic descent in rank one. Compare $P$ with the twist of $P^\vee$ by this descent. They have equal cuspidal change, so differ by at most the quadratic character of the step. This gives an ordinary multiplier over $\mathbb Q$, a property preserved by the real norm correction. Section 11.2 now gives irreducibility of the descended member at the prime under consideration, with the same appeal to \cite[Theorem 1.1]{OA} at two. Its restriction would be reducible by the previous paragraph and good comparison. Clifford theory for the normal subgroup of index two then gives a quadratic self-twist on the base. This passes to $P$ and would split its cyclic change, contrary to cuspidality of $R\theta$. This proves Theorem A.
+
+
+\appendix
+\setcounter{section}{1}
+
+\section{Character lists and the dyadic boundary}
+
+\subsection{Removing several characters}
+
+The following comparisons give restrictions even when a cuspidal list contains several character roots. I work in the unitary normalization of \S{}2, with $R$ a unitary cusp, $C$ a list of $r$ unitary Hecke characters contained with multiplicities in its good spectra, and $W$ the remaining list. Expansion gives
+\begin{equation*}
+ \begin{aligned}
+ \wedge^2 W&=\wedge^2 R-CR+\operatorname{Sym}^2 C,\\
+ \operatorname{Sym}^2 W&=\operatorname{Sym}^2 R-CR+\wedge^2 C,\\
+ \operatorname{End} W&=\operatorname{End} R-C^\vee R-CR^\vee+\operatorname{End} C .
+ \end{aligned}                                                            \tag{B.1}
+\end{equation*}
+Use the partial functions of \S{}2.3 with common sufficiently large omissions, taking pole orders positively.
+
+If $\dim W=2$, the first line gives $\wedge^2 R-CR=\det W-\operatorname{Sym}^2 C$ with unitary $\det W=\omega_R/\det C$. Twist by the inverse of each distinct character on the right. The left orders are nonnegative by square nonvanishing and the standard units. The sum of the right orders is $1-r(r+1)/2$, so $r\le1$. If $\dim W=3$, that line gives instead
+\[
+              \wedge^2 R-CR-(\det W)R^\vee
+                    =-\operatorname{Sym}^2 C-(\det W)C^\vee .
+\]
+When $r\ge1$, testing a character of $\operatorname{Sym}^2 C$ gives a negative order on the right and a nonnegative order on the left. These arguments require only containment of the character lists.
+
+\subsection{Two pairs}
+
+Suppose $W=A+B$ consists of two pairs with products $a,b$ given by Hecke characters. Here $C$ can also be empty. I first prove that $a,b$ are unitary and $R$ has an ordinary multiplier. Put $x=b/a$ and order the pairs so that $e(a)=-t$, $e(b)=t$, $t\ge0$, using unitarity of $ab$. The identity required is
+\begin{equation*}
+ \begin{aligned}
+ (x/a)\operatorname{Sym}^2 W+ ax^2\operatorname{Sym}^2(W^\vee)
+     &+(1+x^2)\wedge^2 W/a\\
+     &-(x+x^2)\operatorname{End}W=(1-x)(1-x^2).
+ \end{aligned}                                                            \tag{B.2}
+\end{equation*}
+For verification let $U=AB/a$ and $V=\operatorname{Ad} A+\operatorname{Ad} B$. The exterior term before multiplication by $1+x^2$ is $1+x+U$, the endomorphism list is $2+V+(1+x^{-1})U$, and the two symmetric terms sum to $(x+x^2)V+2xU$. This proves (B.2).
+
+Substitute (B.1) and its dual. For $t>0$ all six shifts on the left are positive, respectively $3t,3t,t,5t,2t,4t$. Thus every expanded factor is a unit at one while the right has a zeta pole. Hence $t=0$.
+
+For an expanded virtual list $Y$ in these comparisons, encode the orders of its unitary twists in the group ring of unitary Hecke characters by
+\[
+      \mathcal P(Y)=\sum_\gamma
+           \operatorname{pole}_{s=1}L^S(s,Y\gamma^{-1})[\gamma].
+\]
+A zero contributes negative order. Use sufficiently large omissions for each test separately, which does not affect any order by \S{}2.3. This is additive, and twisting by $\alpha$ multiplies the answer by $[\alpha]$. For a character list it recovers the list in the group ring. Only finitely many coefficients occur. In fact the possible self-twists have order dividing the rank, are unramified at unramified places, and have bounded local conductors at the remaining places by finiteness of the local power-class groups. Ray class finiteness now applies. Possible multipliers form a translate of the self-twist group when nonempty.
+
+Suppose no ordinary multiplier exists. All twisted squares and standard terms of $R$ and $R^\vee$ are units at one. Apply $\mathcal P$ to (B.2) after expansion, then sum the coefficients. The scalar contributions on the left from (B.1) sum to
+\[
+              2\dim\wedge^2 C+2\dim\operatorname{Sym}^2 C
+                                  -2\dim\operatorname{End}C=0.
+\]
+The two negative endomorphism terms from $R$ give $-2h$, where $h\ge1$ is the number of self-twists. The right side has sum zero. This contradiction proves the existence of an ordinary multiplier. One has not taken orders of functions of $A$ or $B$ separately.
+
+\subsection{Equality of the plane determinants}
+
+\begin{proposition}
+Let the lists above come from a member of a regular algebraic cusp over a totally real or CM field, decomposed into two irreducible planes $A,B$ and $r\ge1$ lines. The plane determinants are equal and in unitary spectra they give the unique ordinary multiplier $m$. The line list is stable under $c\mapsto m/c$. Neither plane has a nontrivial self-twist.
+\end{proposition}
+
+\begin{proof}
+The characters of the lines are unitary in the analytic normalization by \S{}2.2. Any self-twist is finite and has to preserve each of the lines by disjointness of weights. It is therefore trivial. By \S{}B.2 there is a unique ordinary multiplier $m$, and its duality passes to the member by \S{}2.2. In particular $C^\vee=C/m$.
+
+A self-twist of a plane would have order two. Its rescaled intertwiner splits the plane over the quadratic field into two Hecke characters. The change of the original cusp is still cuspidal by absence of self-twists, even if that field is mixed. It now has a list of $r+2$ unitary characters and a complementary pair, impossible by \S{}B.1. Thus if the duality preserves the planes separately one obtains $a=m=b$ by the area forms.
+
+Suppose it exchanges them. Write $B=A^\vee m=Au$, $u=m/a$. Then $b=au^2$, $x=u^2$, and $u$ has infinite order by the labelled weights. Suppress brackets for symbols in the character ring. One has
+\[
+ \mathcal P(R)=\mathcal P(R^\vee)=0,\quad
+ \mathcal P(\operatorname{End}R)=1,\quad
+ \{\mathcal P(\operatorname{Sym}^2R),\mathcal P(\wedge^2 R)\}=\{m,0\}.
+\]
+This uses nonvanishing of the two squares and the single twisted Rankin pole. The dual square tests multiply these values by $m^{-2}$.
+
+Put $S=\operatorname{Sym}^2C$ and $T=\wedge^2C$ in the character ring. Apply $\mathcal P$ after (B.1) in (B.2). Since $\operatorname{End} C=(S+T)/m$, the terms from the character list are
+\[
+ \frac{(2u^2-u-u^3)T+(1+u^4-u-u^3)S}{a}
+       =\frac{(1-u)^2((1+u+u^2)S-uT)}{a}.
+\]
+The remaining left side is $-u^2(1-u)^2$ if the pole is symmetric, and $u(1-u)^2(1+u+u^2)$ if it is exterior. The right side is $(1-u)^2(1+u)^2(1+u^2)$. Multiplication by $1-u$ is injective on this ring since its elements have finite support and translation by $u$ has infinite orbits. Cancel $(1-u)^2$ \textbf{before} summing coefficients. Since $3\dim S-\dim T=r^2+2r$, one obtains respectively
+\[
+                         r^2+2r-1=8,\qquad r^2+2r+3=8 .
+\]
+These would make $(r+1)^2$ equal to ten or six. This rules out exchange.
+\end{proof}
+
+\subsection{What can be checked at two without the general dyadic input}
+
+Here I use the lower-rank companion results \cite[Theorems A--D, \S\S{}4.3, 5.1, 6.5 and 8.2]{Lo} \textbf{only in the parts independent of} \cite{OA}. Over $\mathbb Q$ take a regular algebraic cuspidal four, or an ordinarily essentially self-dual regular algebraic cuspidal five. For the five normalize the unitary cusp $R$ with multiplier $a$ to
+\[
+             S=R/b,\qquad b=\omega_R/a^2 .
+\]
+Then $b^2=a$, $b^5=\omega_R$ by determinants. The resulting self-dual determinant-one cusp has an attachment in net shift zero.
+
+I recall the exact implications needed. For the four a reducible member consists of two strongly irreducible planes $A,B$ of equal determinant $d$ in Galois normalization. Their multiplier in the unitary normalization is of symplectic type. At the real place each of the two Weil planes has alternating multiplier its determinant. The argument of \S{}11.1 on either of these planes, including the norm correction, gives $d(c)=-1$ for complex conjugation $c$. For the five the spin lift in \cite[\S\S{}5.1 and 8.2]{Lo} supplies a regular algebraic cuspidal four on $\mathbb Q$ itself, with normalized exterior square $1\oplus r_S$. A reducible member of the five has a trivial line. A second invariant in the normalized exterior square forces the four to split, by Schur's lemma. Thus in this case as well there are two such planes and
+\begin{equation*}
+                   r_S\simeq 1\oplus(A^\vee\otimes B).                   \tag{B.3}
+\end{equation*}
+The underlying four has irreducible odd-prime members by \cite[Theorem D(3)]{Lo}, using the odd-prime binary theorems \cite{Pa,Zh}. Hence the individual-plane conclusion of \cite[\S{}6.5]{Lo} applies.
+
+In detail, if a member at two splits, neither of its two planes can have good adjoint traces in a single number field on a finite extension, even after finitely many omissions. To see the use of the mixed system in this assertion, let $t_1,t_2$ be the plane traces at a good place and $e_1,e_2$ the first elementary coefficients of the four. The square-class test in the companion paper \cite[(6.7)]{Lo} is
+\[
+               D_v=\frac{(t_1-t_2)^2}{(t_1+t_2)^2}
+                   =\frac{e_1^2-4e_2+8d_v}{e_1^2}.
+\]
+At places where the test is defined and nonzero, the adjoint trace of one plane gives $t_1^2/d_v$ or $t_2^2/d_v$ after adding one. Their sum is $(e_1^2-2e_2+4d_v)/d_v$. Thus either adjoint trace would give both values over a fixed finite extension of the coefficient field, and their difference divided by $e_1^2/d_v$ is a square root of $D_v$. Use places split completely in the normal closure of the proposed finite extension of the base. By \cite[Lemma 6.3 and \S{}6.5]{Lo} their test ratios have arbitrarily large independent square-class rank. A fixed number field cannot contain the square roots of all of them. In particular potential modularity of just one plane up to twist suffices to exclude the decomposition. This is stronger than merely ruling out simultaneous modularity of the two planes.
+
+Both planes are odd, de Rham of distinct weights and finitely ramified. The following conditions on their semisimplified reductions are therefore necessary for a dyadic split, without invoking \cite{OA}.
+
+\begin{itemize}
+\item Both residual images must be solvable. Otherwise the nonsolvable residue is absolutely irreducible and modular by \cite[Theorems 1.2 and 9.1, including the discussion of Kisin's theorem]{KW}. Then \cite[Theorem A]{TuD} gives modularity of its lift, a contradiction. In particular a nonsolvable residual image on the original four or the corresponding five excludes a split. Direct sums and tensors of solvable residual images have solvable image, and passing from a semisimplification to an extension only adds a $2$-group kernel.
+\item A solvable absolutely irreducible mod-two image is projectively dihedral, by the finite subgroup classification of $\mathrm{PGL}_2$ as recalled in \cite[pp. 2--3]{Al}. Let $L$ be the inducing quadratic field. If $L$ is real or if two does not split in $L$, the lift cannot satisfy the nearly ordinary hypotheses of \cite[main theorem]{Al}. In the conventions there, the determinant is finite times $\epsilon^{w-1}$ for $w=k+2w_0$, $k\ge2$, and the representation at two has a quotient character taking $y$ to $y^{-w_0}$ on an open subgroup of local units, with arithmetic reciprocity. Under precisely these additional hypotheses the theorem would give modularity.
+
+\end{itemize}
+The reducible residual cases and the dihedral cases outside those local hypotheses are not settled by these tests. They explain the separate dyadic input in \S{}11.2.
+
+\subsection{Level supported at two}
+
+\begin{corollary}
+Suppose the four is unramified at every odd prime, or in the five-dimensional problem that the normalized $S$ is unramified there. Reducibility at two forces the following congruences at every odd prime, after passing to the algebraic closure of the residue field:
+\[
+ \begin{array}{ll}
+  \text{four:}& \bar P_v(X)=(X-c_v)^4,\qquad c_v^2=\bar d_v,\\
+  \text{five in net shift zero:}& \bar P_{S,v}(X)=(X-1)^5 .
+ \end{array}
+\]
+Here $d$ is the common determinant of the two planes of the four when it splits. In the first test one can equivalently check for a fourth power of a linear factor without knowing $d$.
+\end{corollary}
+
+\begin{proof}
+Normalize both semisimple residual planes by the inverse square root of $\bar d$. This is a character since the square map is an automorphism of a finite field of characteristic two. Both normalized images lie in $\mathrm{SL}_2$ with trivial scalar center. They are unramified away from two in the first case. In the second case (B.3) implies that at every odd prime inertia on the two characteristic-zero planes acts by a common scalar, since it acts trivially on the full space of maps between them. Reduction and determinant normalization remove that common scalar. Thus the spin lift need not itself be unramified there. Actual unramifiedness in the hypothesis is important for this argument.
+
+An odd-order character over $\mathbb Q$ unramified away from two is trivial by class field theory. A reducible semisimple normalized plane is therefore trivial. In the irreducible case its solvable image would be dihedral with rotations of odd order. Its quadratic field can only be $\mathbb Q(i),\mathbb Q(\sqrt2)$ or $\mathbb Q(\sqrt{-2})$ by ramification. Each has one dyadic prime with residue field $\mathbb F_2$. The odd-order rotation character kills the local principal units there, the residue unit group and all real signs. It would factor through the ordinary class group, which is trivial in each case by the quadratic Minkowski bound, less than two. This is impossible. Both normalized residual planes are consequently trivial after semisimplification, giving the two formulas, using (B.3) in the second case.
+\end{proof}
+
+These congruences are necessary conditions only. A single failure excludes the dyadic split under the stated ramification hypothesis.
+
+
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begingroup\raggedright
+\begin{thebibliography}{BLGGT}
+
+\bibitem[AC]{AC}
+J. Arthur and L. Clozel, \emph{\href{https://www.math.toronto.edu/arthur/pdf/30.pdf}{Simple Algebras, Base Change, and the Advanced Theory of the Trace Formula}}, Annals of Mathematics Studies 120, Princeton University Press, Princeton, 1989. See the introduction, pp. xi--xii, and Chapter III, \S\S{}4--6.
+
+\bibitem[AHTW]{AHTW}
+L. A'Campo, B. Hevesi, J. A. Thorne and D. Whitmore, \emph{\href{https://arxiv.org/abs/2607.11763v1}{Local-global compatibility of automorphic Galois representations over CM fields at $p$}}, arXiv:2607.11763v1 (2026), \S{}1.1 and Theorem 1.2.1.
+
+\bibitem[Al]{Al}
+P. B. Allen, \emph{\href{https://arxiv.org/abs/1301.1113v2}{Modularity of nearly ordinary 2-adic residually dihedral Galois representations}}, arXiv:1301.1113v2 (2013), main theorem, pp. 2--3.
+
+\bibitem[AR]{AR}
+M. Asgari and A. Raghuram, \emph{\href{https://arxiv.org/abs/0712.4315v1}{A cuspidality criterion for the exterior square transfer of cusp forms on $\mathrm{GL}(4)$}}, arXiv:0712.4315v1 (2007), Theorem 1.1.
+
+\bibitem[AsC]{AsC}
+M. Asgari and K. Choiy, \emph{\href{https://arxiv.org/abs/1510.02553v4}{Local Langlands conjecture for $p$-adic $\mathrm{GSpin}_4$, $\mathrm{GSpin}_6$, and their inner forms}}, arXiv:1510.02553v4 (2016), \S{}2.
+
+\bibitem[BB]{BB}
+V. Blomer and F. Brumley, \emph{\href{https://arxiv.org/abs/1003.0559}{On the Ramanujan conjecture over number fields}}, Annals of Mathematics (2) 174 (2011), 581--605, \S{}1.1.
+
+\bibitem[Be]{Be}
+D. Belt, \emph{\href{https://arxiv.org/abs/1108.2200v7}{On the Holomorphy of Exterior-Square $L$-functions}}, arXiv:1108.2200v7 (2012), Theorem 5.2 with the following remark and Theorem 6.2.
+
+\bibitem[BH]{BH}
+G. B\"ockle and C.-Y. Hui, \emph{\href{https://doi.org/10.1007/s00208-025-03252-0}{Weak abelian direct summands and irreducibility of Galois representations}}, Mathematische Annalen 393 (2025), 543--569, Theorems 1.1--1.2 and Remark 3.1.
+
+\bibitem[BLGGT]{BLGGT}
+T. Barnet-Lamb, T. Gee, D. Geraghty and R. Taylor, \emph{\href{https://arxiv.org/abs/1010.2561}{Potential automorphy and change of weight}}, Annals of Mathematics (2) 179 (2014), 501--609, \S\S{}1.4, 2.1 and 5.1, Lemmas 1.4.3 and 5.3.1, Corollary 4.5.2 and Proposition 5.3.2.
+
+\bibitem[CG]{CG}
+F. Calegari and T. Gee, \emph{\href{https://www.ma.imperial.ac.uk/~tsg/Index_files/irreducibility.pdf}{Irreducibility of automorphic Galois representations of $\mathrm{GL}(n)$, $n$ at most 5}}, authors' version with erratum on p. 1. See Proposition 2.5 in the part retained by the erratum.
+
+\bibitem[Ch]{Ch}
+K. Conrad, \emph{\href{https://kconrad.math.uconn.edu/blurbs/gradnumthy/chevalleyunit.pdf}{The congruence subgroup problem for units}}, Theorem 1 (Chevalley).
+
+\bibitem[Co]{Co}
+J. W. Cogdell, \emph{\href{https://people.math.osu.edu/cogdell.1/pcmi-www.pdf}{$L$-functions and converse theorems for $\mathrm{GL}_n$}}, in \emph{Automorphic Forms and Applications}, IAS/Park City Mathematics Series 12, American Mathematical Society, Providence, 2007, 97--177. See Lecture 4, \S\S{}4.2--4.4, in particular Theorems 4.2 and 4.3 and generalized strong multiplicity one.
+
+\bibitem[Da1]{Da1}
+B. Dai, \emph{\href{https://arxiv.org/abs/2503.04541}{On irreducibility of six-dimensional compatible systems of $\mathbb Q$}}, arXiv:2503.04541, \S{}3.2.4 and Remark 3.
+
+\bibitem[GiR]{GiR}
+D. Ginzburg and S. Rallis, \emph{\href{https://www.cambridge.org/core/services/aop-cambridge-core/content/view/DB155CD282AB11515CA7E7263B5AC820/S0010437X00000580a.pdf/the-exterior-cube-l-function-for-gl6.pdf}{The exterior cube $L$-function for $\mathrm{GL}(6)$}}, Compositio Mathematica 123 (2000), 243--272, Theorem 3.2.
+
+\bibitem[GJ]{GJ}
+S. Gelbart and H. Jacquet, \emph{\href{https://doi.org/10.24033/asens.1355}{A relation between automorphic representations of $\mathrm{GL}(2)$ and $\mathrm{GL}(3)$}}, Annales scientifiques de l'\'Ecole Normale Sup\'erieure (4) 11 (1978), 471--542.
+
+\bibitem[GR]{GR}
+H. Grobner and A. Raghuram, \emph{On some arithmetic properties of automorphic forms of $\mathrm{GL}_m$ over a division algebra}, International Journal of Number Theory 10 (2014), 963--1013, Theorem 6.3.
+
+\bibitem[GT]{GT}
+T. Gee and O. Ta\"{\i}bi, \emph{\href{https://www.ma.imperial.ac.uk/~tsg/Index_files/GSp4Arthur.pdf}{Arthur's multiplicity formula for $\mathrm{GSp}_4$ and restriction to $\mathrm{Sp}_4$}}, especially Definition 2.5.2, Theorem 2.6.1, Lemma 5.1.1, Theorem 5.1.2 and diagram (5.1.3).
+
+\bibitem[HLTT]{HLTT}
+M. Harris, K.-W. Lan, R. Taylor and J. Thorne, \emph{\href{https://doi.org/10.1186/s40687-016-0078-5}{On the rigid cohomology of certain Shimura varieties}}, Research in the Mathematical Sciences 3 (2016), article 37, Theorem A and Corollary 7.14.
+
+\bibitem[HS]{HS}
+J. Hundley and E. Sayag, \emph{\href{https://arxiv.org/abs/1110.6788v2}{Descent construction for GSpin groups}}, arXiv:1110.6788v2 (2012), Main Theorem of \S{}12.
+
+\bibitem[Hu]{Hu}
+C. Y. Hui, \emph{\href{https://arxiv.org/abs/2208.04002v2}{Monodromy of subrepresentations and irreducibility of low degree automorphic Galois representations}}, Theorem 1.4(i), \S{}3.4, Theorem 3.12(v) and the proof of Theorem 4.1, arXiv:2208.04002v2 (2023).
+
+\bibitem[Ki]{Ki}
+H. H. Kim, \emph{\href{https://doi.org/10.1090/S0894-0347-02-00410-1}{Functoriality for the exterior square of $\mathrm{GL}_4$ and the symmetric fourth of $\mathrm{GL}_2$}}, with appendices by D. Ramakrishnan and by H. H. Kim and P. Sarnak, Journal of the American Mathematical Society 16 (2003), 139--183, Theorem 5.3.1.
+
+\bibitem[KW]{KW}
+C. Khare and J.-P. Wintenberger, \emph{\href{https://www.math.ucla.edu/~shekhar/papers/results.pdf}{Serre's modularity conjecture (I)}}, Inventiones Mathematicae 178 (2009), 485--504, Theorems 1.2 and 9.1, including the discussion of Kisin's theorem on p. 3 of the linked version.
+
+\bibitem[Lo]{Lo}
+D. Goel, \emph{Irreducibility of automorphic Galois representations in ranks three through five}, companion manuscript, Theorems A--D and \S\S{}4.3, 5.1, 6.5 and 8.2. Used only for the rank-five application in Appendix A and the dyadic comparisons in Appendix B.
+
+\bibitem[MW]{MW}
+C. M\oe{}glin and J.-L. Waldspurger, \emph{\href{https://www.numdam.org/item/ASENS_1989_4_22_4_605_0/}{Le spectre r\'esiduel de $\mathrm{GL}(n)$}}, Annales scientifiques de l'\'Ecole Normale Sup\'erieure (4) 22 (1989), 605--674.
+
+\bibitem[OA]{OA}
+OpenAI, \emph{\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Fontaine-Mazur-modularity-at-the-prime-2-October-6-2026/paper.pdf}{Fontaine--Mazur modularity at the prime 2}}, preprint of October 6, 2026, Theorem 1.1.
+
+\bibitem[Pa]{Pa}
+L. Pan, \emph{\href{https://arxiv.org/abs/1901.07166v2}{The Fontaine--Mazur conjecture in the residually reducible case}}, arXiv:1901.07166v2 (2021), Theorem 1.0.4.
+
+\bibitem[Pat]{Pat}
+S. Patrikis, \emph{\href{https://arxiv.org/abs/1207.6724}{Variations on a theorem of Tate}}, Memoirs of the American Mathematical Society 258 (2019), no. 1238. See Lemma 2.3.4 in the linked version.
+
+\bibitem[Ra]{Ra}
+D. Ramakrishnan, \emph{\href{https://arxiv.org/abs/math/0007203}{Modularity of the Rankin--Selberg $L$-series, and multiplicity one for $\mathrm{SL}(2)$}}, Annals of Mathematics (2) 152 (2000), 45--111, \S{}2.2, Theorem M and Theorem 4.1.2.
+
+\bibitem[RAd]{RAd}
+D. Ramakrishnan, \emph{\href{https://math.uchicago.edu/~fcale/papers/Ramakrishnan.pdf}{An exercise concerning the selfdual cusp forms on $\mathrm{GL}(3)$}}, Theorem A.
+
+\bibitem[Sh]{Sh}
+F. Shahidi, \emph{\href{https://doi.org/10.2140/pjm.1997.181.311}{On non-vanishing of twisted symmetric and exterior square $L$-functions for $\mathrm{GL}(n)$}}, Pacific Journal of Mathematics 181 (1997), 311--322, Theorem 1.1.
+
+\bibitem[Ta]{Ta}
+S. Takeda, \emph{\href{https://arxiv.org/abs/1506.04791}{On a certain metaplectic Eisenstein series and the twisted symmetric square $L$-function}}, Mathematische Zeitschrift 281 (2015), 103--157, Theorem 7.1.
+
+\bibitem[Tu]{Tu}
+S.-N. Tung, \emph{\href{https://arxiv.org/abs/1803.07451v4}{On the automorphy of 2-dimensional potentially semi-stable deformation rings of $G_{\mathbb Q_p}$}}, arXiv:1803.07451v4 (2021), Theorem 4.7.
+
+\bibitem[TuD]{TuD}
+S.-N. Tung, \emph{\href{https://arxiv.org/abs/1908.06174v3}{On the modularity of 2-adic potentially semi-stable deformation rings}}, Theorem A, arXiv:1908.06174v3 (2021).
+
+\bibitem[Va]{Va}
+I. Varma, \emph{\href{https://arxiv.org/abs/1411.2520}{Local-global compatibility for regular algebraic cuspidal automorphic representations when $\ell\ne p$}}, arXiv:1411.2520, Theorem (1ss). See also \href{https://doi.org/10.1017/fms.2024.7}{the published version}, Forum of Mathematics, Sigma 12 (2024), e21.
+
+\bibitem[Zh]{Zh}
+X. Zhang, \emph{\href{https://arxiv.org/abs/2412.06812v5}{On the Fontaine--Mazur conjecture for $p=3$}}, arXiv:2412.06812v5 (2026), Theorem 1.0.2.
+
+\bibitem[II]{GoII}
+D. Goel, \emph{One Symplectic Member Forces Strong Irreducibility at Almost Every Prime in Rank Six}, preprint (2026).
+
+\bibitem[III]{GoIII}
+D. Goel, \emph{Trace Zero Decides Strong Irreducibility and Full Adelic Image for Non-Self-Dual GL(3) and GL(4)}, preprint (2026).
+
+\end{thebibliography}
+\endgroup
+
+\end{document}
