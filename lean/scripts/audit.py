@@ -43,7 +43,7 @@ def scan_sources():
                 continue
             path = Path(folder) / filename
             rel = path.relative_to(ROOT).as_posix()
-            pattern = FORBIDDEN_CHALLENGE if rel == "RegistryChallenge.lean" else FORBIDDEN
+            pattern = FORBIDDEN_CHALLENGE if rel in {"Challenge.lean", "RegistryChallenge.lean"} else FORBIDDEN
             source = path.read_text(encoding="utf-8")
             for match in pattern.finditer(source):
                 line = source.count("\n", 0, match.start()) + 1
@@ -82,18 +82,20 @@ def read_claims():
 
 
 def library_modules():
-    sources = sorted((ROOT / "Rank6BigImage").rglob("*.lean"))
-    if not sources or not (ROOT / "Rank6BigImage.lean").is_file():
-        raise ValueError("Missing Rank6BigImage library sources")
-    modules = ["Rank6BigImage"]
-    if (ROOT / "RegistrySolution.lean").is_file():
-        modules.append("RegistrySolution")
-    base = ROOT / "Rank6BigImage"
-    for path in sorted(base.rglob("*.lean")):
-        module = ".".join(path.relative_to(ROOT).with_suffix("").parts)
-        if not NAME.fullmatch(module):
-            raise ValueError(f"Invalid module name for {path.relative_to(ROOT)}")
-        modules.append(module)
+    modules = []
+    for lib in ("P102_1D", "Rank6BigImage"):
+        sources = sorted((ROOT / lib).rglob("*.lean"))
+        if not sources or not (ROOT / f"{lib}.lean").is_file():
+            raise ValueError(f"Missing {lib} library sources")
+        modules.append(lib)
+        for path in sources:
+            module = ".".join(path.relative_to(ROOT).with_suffix("").parts)
+            if not NAME.fullmatch(module):
+                raise ValueError(f"Invalid module name for {path.relative_to(ROOT)}")
+            modules.append(module)
+    for extra in ("Solution", "RegistrySolution"):
+        if (ROOT / f"{extra}.lean").is_file():
+            modules.append(extra)
     return modules
 
 

@@ -3,7 +3,7 @@
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 
-for file in lean-toolchain lakefile.toml lake-manifest.json Rank6BigImage.lean CLAIM_MAP.tsv; do
+for file in lean-toolchain lakefile.toml lake-manifest.json P102_1D.lean Rank6BigImage.lean Solution.lean CLAIM_MAP.tsv; do
     if [[ ! -s "$file" ]]; then
         echo "Missing or empty release input: $file" >&2
         exit 1
