@@ -183,6 +183,37 @@ theorem eq7_2_dual_triples (A : Multiset M) (m : M) (hA : card A = 3)
     ch A.prod⁻¹ ^ 2 * ch m ^ 2 * vl A ^ 2 * hm +
     ch m⁻¹ * vl A ^ 2 * ha2
 
+/-- Section 8.1, eq. (8.1) (exact virtual-list identity on the nonidentity coset `η = -1`):
+for `R = A + B` where `A` is a plane (`card A = 2`, `a = A.prod`) and `B` is stable under
+multiplication by an involution `m1` (`m1⁻¹ = m1`, `B.map (m1 * ·) = B` — e.g. `m1 = -1` for
+a block-off-diagonal `4×4` matrix exchanging two planes on the nonidentity coset!), in `ℤ[M]`:
+  `vl R * vl (dualL R) + ch m1 * ch A.prod⁻¹ * (vl R * vl R)`
+    `= ch m1 * (vl R * vl (dualL R)) + ch A.prod⁻¹ * (vl R * vl R)`.
+(Holds WITHOUT requiring `dualL R * ch a = vl R`!) -/
+theorem eq8_1_vlist_coset (m1 : M) (hm1_inv : m1⁻¹ = m1)
+    (A B : Multiset M) (hA : card A = 2) (hB : B.map (m1 * ·) = B) :
+    let R := A + B
+    vl R * vl (dualL R) + ch m1 * ch A.prod⁻¹ * (vl R * vl R) =
+      ch m1 * (vl R * vl (dualL R)) + ch A.prod⁻¹ * (vl R * vl R) := by
+  dsimp only
+  have hA_dual : vl (dualL A) = ch A.prod⁻¹ * vl A := by
+    obtain ⟨x, t₁, rfl, ht₁⟩ := exists_cons_of_card_succ hA
+    obtain ⟨y, t₂, rfl, ht₂⟩ := exists_cons_of_card_succ ht₁
+    rw [card_eq_zero] at ht₂; subst ht₂
+    simp only [prod_cons, prod_zero, mul_one, mul_inv, dualL_cons, dualL_zero,
+      vl_cons, vl_zero, ch_mul]
+    linear_combination (-ch y⁻¹) * ch_mul_inv x + (-ch x⁻¹) * ch_mul_inv y
+  have hB_fix : ch m1 * vl B = vl B := by
+    rw [← vl_map_mul, hB]
+  have hBd_fix : ch m1 * vl (dualL B) = vl (dualL B) := by
+    have hBd : (dualL B).map (m1 * ·) = dualL B := by
+      conv_rhs => rw [← hB]
+      rw [dualL_map_mul, hm1_inv]
+    rw [← vl_map_mul, hBd]
+  rw [vl_add, dualL_add, vl_add, hA_dual]
+  linear_combination
+    -((vl A + vl B) * (hBd_fix - ch A.prod⁻¹ * hB_fix))
+
 /-- Section 8.1, eq. (8.1) (trace identity on the nonidentity coset):
 if `t_R = a₁ + a₂` (`a = a₁ a₂ ≠ 0`, since `tr W = 0`) and `t_dual = a₁⁻¹ + a₂⁻¹`
 (since `tr W^∨ = 0`), then `t_dual = t_R / a` and `(1 - η) (t_R * t_dual) = (1 - η) (t_R^2 / a)`. -/

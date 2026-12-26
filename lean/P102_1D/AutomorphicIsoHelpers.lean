@@ -4,6 +4,8 @@ module
 public import P102_1D.AutomorphicGL
 public import P102_1D.PartialLFunctions
 public import Rank6BigImage.Proofs.Spectra
+public import Mathlib.Algebra.Algebra.ZMod
+public import Mathlib.FieldTheory.Galois.Basic
 
 @[expose] public section
 

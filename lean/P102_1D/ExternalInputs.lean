@@ -15,17 +15,12 @@ public import P102_1D.RepAlgebra
 /-!
 # Published External Theorem Interfaces for the paper (Theorems B and C)
 
-Every field of the five structures below corresponds strictly 1-to-1 to a published theorem cited in
-the bibliography of *Exterior Cubes Break the Rank-Six Galois Irreducibility Barrier* (`[BB]`,
-`[GR]`, `[Co]`, `[Sh]`, `[Be]`, `[Ta]`, `[GiR]`, `[AC]`, `[HLTT]`, `[AHTW]`, `[BH]`, `[Ch]`,
-`[Pat]`, `[RAd]`, `[GJ]`, `[Ra]`, `[HS]`, `[GT]`, `[MW]`, `[Ki]`) or standard textbook theorems
-(Chebotarev / Brauer–Nesbitt, Clifford theory, Borel / Humphreys reductive algebraic groups).
-
-No argument proved by the paper itself appears in any hypothesis or structure field here:
-all own arguments of §§2–8 (complex temperedness, TR de Rham descent, Lemma 3.1, Prop 3.2,
-Cor 3.3, Prop 4.1, Cor 4.2, §§4.2–4.4, §5.1 Mœglin–Waldspurger exclusion, §5.2 reflection exclusion
-and infinity-type adjustment, §5.3 Galois exterior-square irreducibility, §5.4 base change,
-Prop 6.1, §§7.1–7.3, §§8.1–8.5) are proved in Lean in the subsequent proof modules.
+The five `Prop`-valued structures below collect the published external theorems cited in the
+bibliography of *Exterior Cubes Break the Rank-Six Galois Irreducibility Barrier* (`[BB]`, `[GR]`,
+`[Co]`, `[Sh]`, `[Be]`, `[Ta]`, `[GiR]`, `[AC]`, `[HLTT]`, `[AHTW]`, `[BH]`, `[Ch]`, `[Pat]`,
+`[RAd]`, `[GJ]`, `[Ra]`, `[HS]`, `[GT]`, `[MW]`, `[Ki]`) and standard textbook interfaces
+(Chebotarev / Brauer–Nesbitt, Clifford theory, Borel / Humphreys reductive algebraic groups) used
+in the proofs of Theorem B and Theorem C(1) (and shared with the library-only Section 6–8 modules).
 -/
 
 noncomputable section
@@ -265,12 +260,18 @@ def IsPrimeCyclicExtension (F L : Type*) [Field F] [NumberField F]
             x.2.map ((IsScalarTower.toAlgHom ℚ F L).restrictScalars ℤ)⟩ : 𝓞 L) ∈ w.asIdeal) →
         (heckeLocalVal F η v = 1 ↔ placeNorm L w = placeNorm F v)
 
-/-- A Galois character `χ_gal : G_F →* \bar{ℚ}_pˣ` corresponds to an algebraic Hecke character
-`χ_hecke` of `F` via `ι` at all good places outside a finite set `S`. -/
+/-- A continuous `p`-adic Galois character `χ_gal : G_F →* \bar{ℚ}_pˣ` (factoring continuously
+through a complete finite normed extension `E / ℚ_p`, matching `AlgClGaloisRep`) corresponds to an
+algebraic Hecke character `χ_hecke` of `F` via `ι` at all good places outside a finite set `S`. -/
 def IsAttachedHeckeChar (F : Type*) [Field F] [NumberField F]
     (p : ℕ) [Fact p.Prime] (ι : AlgebraicClosure ℚ_[p] ≃+* ℂ)
     (χ_hecke : HeckeChar F) (χ_gal : AbsGal F →* (AlgebraicClosure ℚ_[p])ˣ) : Prop :=
   IsAlgebraicHeckeChar χ_hecke ∧
+  (∃ (E : Type) (_ : NormedField E) (_ : CompleteSpace E) (_ : NormedAlgebra ℚ_[p] E)
+     (_ : FiniteDimensional ℚ_[p] E) (emb : E →ₐ[ℚ_[p]] AlgebraicClosure ℚ_[p])
+     (χ_E : AbsGal F →* Eˣ),
+    Continuous (fun g => (χ_E g : E)) ∧
+    ∀ g : AbsGal F, (χ_gal g : AlgebraicClosure ℚ_[p]) = emb (χ_E g)) ∧
   ∃ S : Finset (HeightOneSpectrum (𝓞 F)),
     (∀ v : HeightOneSpectrum (𝓞 F), ((p : 𝓞 F) ∈ v.asIdeal) → v ∈ S) ∧
     ∀ v : HeightOneSpectrum (𝓞 F), v ∉ S →
@@ -440,10 +441,16 @@ structure AutomorphicLInputs : Prop where
     (∀ (F : Type) [Field F] [NumberField F] (n : ℕ)
         (V₁ W₁ V₂ W₂ : Submodule ℂ (AdelicGL F n → ℂ)),
       (IsAutomorphicRep F n V₁ W₁ → IsAutomorphicIso F n V₁ W₁ V₁ W₁) ∧
-      (IsAutomorphicIso F n V₁ W₁ V₂ W₂ →
+      (IsAutomorphicRep F n V₁ W₁ → IsAutomorphicRep F n V₂ W₂ →
+        IsAutomorphicIso F n V₁ W₁ V₂ W₂ →
         IsAutomorphicIso F n (contragredientSubmodule V₁) (contragredientSubmodule W₁)
           (contragredientSubmodule V₂) (contragredientSubmodule W₂)) ∧
-      (∀ χ : HeckeChar F, IsAutomorphicIso F n V₁ W₁ V₂ W₂ →
+      (∀ χ : HeckeChar F,
+        IsAutomorphicRep F n V₁ W₁ →
+        IsAutomorphicRep F n (twistSubmodule χ V₁) (twistSubmodule χ W₁)) ∧
+      (∀ χ : HeckeChar F,
+        IsAutomorphicRep F n V₁ W₁ → IsAutomorphicRep F n V₂ W₂ →
+        IsAutomorphicIso F n V₁ W₁ V₂ W₂ →
         IsAutomorphicIso F n (twistSubmodule χ V₁) (twistSubmodule χ W₁)
           (twistSubmodule χ V₂) (twistSubmodule χ W₂)))
   /-- Every continuous Hecke character factors as `χ = χ₀ · |·|^e` (`HasModulusExp χ e`),
@@ -589,9 +596,12 @@ structure AutomorphicLInputs : Prop where
 
 /-! ### 2. Arthur–Clozel Cyclic Base Change & Descent Inputs (`[AC, Ch. III §§4–6]`) -/
 
-/-- Purely automorphic predicate for a cyclic base-change splitting of `(V_R, W_R)` on `GL_n(𝔸_F)`
-into `ℓ` pairwise non-isomorphic `Gal(L/F)`-conjugate cusps `V_sub i / W_sub i` on `GL_{n/ℓ}(𝔸_L)`
+/-- Purely automorphic predicate for a cyclic base-change splitting of a unitary cuspidal
+representation `(V_R, W_R)` on `GL_n(𝔸_F)` (`1 ≤ n`, `ℓ ∣ n`) into `ℓ` pairwise non-isomorphic
+`Gal(L/F)`-conjugate unitary cuspidal representations `V_sub i / W_sub i` on `GL_{n/ℓ}(𝔸_L)`
 (`[AC, Ch. III §§4–6]`):
+- positive rank `1 ≤ n`, divisibility `ℓ ∣ n`, and genuine unitary cuspidality of source and all
+  `ℓ` constituents (preventing artificial subquotient counterexamples);
 - pairwise non-isomorphism of the `ℓ` cusps;
 - Satake multiset sum matching `R_v^{f(w|v)}` at all good places `w | v` outside finite `S_L`;
 - transitive `Gal(L/F)` action permuting the `ℓ` cusps on places. -/
@@ -599,6 +609,10 @@ def IsBaseChangeSplit (F L : Type*) [Field F] [NumberField F]
     [Field L] [NumberField L] [Algebra F L] (ℓ n : ℕ)
     (V_R W_R : Submodule ℂ (AdelicGL F n → ℂ))
     (V_sub W_sub : Fin ℓ → Submodule ℂ (AdelicGL L (n / ℓ) → ℂ)) : Prop :=
+  1 ≤ n ∧ ℓ ∣ n ∧
+  IsCuspidalAutomorphicRep F n V_R W_R ∧ IsUnitaryAutomorphicRep F n V_R W_R ∧
+  (∀ i : Fin ℓ, IsCuspidalAutomorphicRep L (n / ℓ) (V_sub i) (W_sub i) ∧
+    IsUnitaryAutomorphicRep L (n / ℓ) (V_sub i) (W_sub i)) ∧
   (∀ i j : Fin ℓ, i ≠ j →
     ¬ IsAutomorphicIso L (n / ℓ) (V_sub i) (W_sub i) (V_sub j) (W_sub j)) ∧
   (∃ (S_L : Finset (HeightOneSpectrum (𝓞 L)))
@@ -718,9 +732,8 @@ structure BaseChangeInputs : Prop where
             sym2LocalFactors F S' α (d.inv.mul η) v s)
   /-- Weak approximation of square classes (Grunwald–Wang / standard ANT, Paper §2.2 & §5.4):
   over any totally real field `F`, given any finite set of finite places `S₀` and prime `p`,
-  there exists a CM quadratic extension `L / F` split above `p` and ramified at a fresh finite
-  place `v₀ ∉ S₀` away from `p` (so no representation unramified at `v₀` has `η_{L/F}` as a
-  self-twist). -/
+  there exists a CM quadratic extension `L / F` ramified at a fresh finite place `v₀ ∉ S₀`
+  (so no cuspidal representation unramified outside `S₀` has `η_{L/F}` as a self-twist). -/
   exists_cm_quadratic_fresh_ram :
     ∀ (F : Type) [Field F] [NumberField F], NumberField.IsTotallyReal F →
       ∀ (p : ℕ) [Fact p.Prime] (S₀ : Finset (HeightOneSpectrum (𝓞 F))),
@@ -731,7 +744,6 @@ structure BaseChangeInputs : Prop where
             IsCuspidalAutomorphicRep F n V W →
             (∀ v, v ∉ S₀ → UnramifiedAt F n V W v) →
             ¬ IsAutomorphicIso F n (twistSubmodule η V) (twistSubmodule η W) V W
-
 /-! ### 3. Galois Attachment, Chebotarev, Böckle–Hui, Chevalley (`[HLTT]`, `[AHTW]`, `[BH]`, `[Ch]`) -/
 
 structure GaloisAttachmentInputs : Prop where
@@ -985,6 +997,8 @@ structure TheoremBTransferInputs : Prop where
     ∀ (F : Type) [Field F] [NumberField F]
       (V_G W_G : Submodule ℂ (AdelicGSpin6 F → ℂ))
       (V_R W_R : Submodule ℂ (AdelicGL F 6 → ℂ)),
+      IsCuspidalAutomorphicRep F 6 V_R W_R →
+      IsUnitaryAutomorphicRep F 6 V_R W_R →
       IsStandardTransferGSpin6ToGL6 F V_G W_G V_R W_R →
       ∃ (η : HeckeChar F) (V_P W_P : Submodule ℂ (AdelicGL F 4 → ℂ)),
         IsUnitaryHeckeChar η ∧
@@ -1039,9 +1053,12 @@ structure TheoremBTransferInputs : Prop where
            (p : ℕ) [Fact p.Prime] (ι : AlgebraicClosure ℚ_[p] ≃+* ℂ)
            (ρ : AlgClGaloisRep F p 6) (U : AlgClGaloisRep F p 4),
           IsUnitaryHeckeChar θ →
+          IsCuspidalAutomorphicRep F 4 V_pi4 W_pi4 →
+          IsRegularAlgebraic F 4 V_pi4 W_pi4 →
           IsUnitaryNormalization F 4 V_pi4 W_pi4 (twistSubmodule θ V_P) (twistSubmodule θ W_P) (3 / 2) →
           IsAttachedMember F 6 V_R W_R t p ι ρ →
           IsAttachedMember F 4 (twistSubmodule θ V_P) (twistSubmodule θ W_P) (3 / 2) p ι U →
+          IsDeRham U →
           ∃ β : AbsGal F →* (AlgebraicClosure ℚ_[p])ˣ,
             IsRepIso ρ.toGL (twistRep β (wedge2GL4.comp U.toGL)))
   /-- `[Ra, Thm M]` (Ramakrishnan 2000): binary tensor transfer `P₁ ⊠ P₂` for two unitary cuspidal
@@ -1086,8 +1103,10 @@ structure AlgebraicGroupInputs : Prop where
     prove `P ⊗ η_quad ≃ P` in Lean!);
   - Case 3 (imprimitive `4` lines): isomorphic `U'` acting monomially on the 4 standard basis
     lines via a surjection `φ : G_F →* G` (`G ≤ S_4` transitive, `H = ker φ` of finite index)
-    with diagonal characters `χ_i` on `H` having 6 distinct pair products `χ_i χ_j` (from which
-    `perm4_transitive_dichotomy` + `RepAlgebra.quad_selftwist_of_four_lines_pairing` +
+    with diagonal characters `χ_i` on `H` having 6 distinct pair products `χ_i χ_j` (a direct
+    consequence of `[HLTT]`/`[BH]` regular Hodge–Tate weights of the attached regular algebraic
+    `GL_6` cusp, from which `perm4_transitive_dichotomy` +
+    `RepAlgebra.quad_selftwist_of_four_lines_pairing` +
     `RepAlgebra.wedge2_of_four_lines_irreducible` finish §5.3 in Lean!). -/
   dim4_clifford_and_weyl :
     ∀ (F : Type) [Field F] [NumberField F]

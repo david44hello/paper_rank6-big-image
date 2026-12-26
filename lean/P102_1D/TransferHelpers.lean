@@ -35,8 +35,8 @@ theorem isAutomorphicIso_symm {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {V₁ W₁ V₂ W₂ : Submodule ℂ (AdelicGL F n → ℂ)}
     (h : IsAutomorphicIso F n V₁ W₁ V₂ W₂) :
     IsAutomorphicIso F n V₂ W₂ V₁ W₁ := by
-  rcases h with ⟨f, hfin, hinf, hlie⟩
-  refine ⟨f.symm, ?_, ?_, ?_⟩
+  rcases h with ⟨hV₁, hW₁, hle₁, hV₂, hW₂, hle₂, f, hfin, hinf, hlie⟩
+  refine ⟨hV₂, hW₂, hle₂, hV₁, hW₁, hle₁, f.symm, ?_, ?_, ?_⟩
   · intro g φ hφ ψ hψ heq
     have h1 : f (Submodule.Quotient.mk ψ) = Submodule.Quotient.mk φ :=
       (f.symm_apply_eq.mp heq).symm

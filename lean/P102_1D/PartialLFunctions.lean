@@ -1,6 +1,11 @@
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0.
 module
 
 public import P102_1D.AutomorphicGL
+public import Mathlib.Analysis.Meromorphic.Basic
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.Analysis.Complex.RemovableSingularity
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
 
 @[expose] public section
 

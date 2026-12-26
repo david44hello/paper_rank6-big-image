@@ -1,3 +1,4 @@
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0.
 module
 
 public import Mathlib
@@ -592,15 +593,17 @@ def padicMatrixExp (ℓ : ℕ) [Fact ℓ.Prime] {n : ℕ}
     (X : Matrix (Fin n) (Fin n) ℚ_[ℓ]) : Matrix (Fin n) (Fin n) ℚ_[ℓ] :=
   ∑' k : ℕ, ((k.factorial : ℚ_[ℓ])⁻¹) • X ^ k
 
-/-- The `ℓ`-adic Lie algebra of a subgroup `H ≤ GL_n(ℚ_ℓ)` (Bourbaki / Serre):
-`X ∈ Lie_ℓ(H)` iff for all sufficiently large `k`, the exponential series `exp_ℓ(ℓ^k X)` is
-`Summable` and its sum lies in `H`. -/
+/-- The `ℓ`-adic Lie algebra of the topological closure `H̄ ≤ GL_n(ℚ_ℓ)` of a subgroup `H`
+(Bourbaki / Serre): `X ∈ Lie_ℓ(H̄)` iff for all sufficiently large `k`, the exponential series
+`exp_ℓ(ℓ^k X)` is `Summable` and its sum lies in `closure (H : Set (GL (Fin n) ℚ_[ℓ]))`.
+(Passing to the closure guarantees a genuine `ℚ_ℓ`-Lie algebra for every subgroup `H`.) -/
 def padicLieAlgebra (ℓ : ℕ) [Fact ℓ.Prime] {n : ℕ}
     (H : Subgroup (GL (Fin n) ℚ_[ℓ])) : Set (Matrix (Fin n) (Fin n) ℚ_[ℓ]) :=
   {X | ∃ m : ℕ, ∀ k ≥ m,
     Summable (fun j : ℕ => ((j.factorial : ℚ_[ℓ])⁻¹) • (((ℓ : ℚ_[ℓ]) ^ k • X) ^ j)) ∧
     ∃ g : GL (Fin n) ℚ_[ℓ],
-      (g : Matrix (Fin n) (Fin n) ℚ_[ℓ]) = padicMatrixExp ℓ ((ℓ : ℚ_[ℓ]) ^ k • X) ∧ g ∈ H}
+      (g : Matrix (Fin n) (Fin n) ℚ_[ℓ]) = padicMatrixExp ℓ ((ℓ : ℚ_[ℓ]) ^ k • X) ∧
+      g ∈ closure (H : Set (GL (Fin n) ℚ_[ℓ]))}
 
 /-- Openness of a subgroup `H ≤ GL_n(ℚ_ℓ)` in a target subgroup `G ≤ GL_n(ℚ_ℓ)`:
 `H` contains an `ℓ`-adic neighborhood of `1` in `G` (the paper §10.2). -/
@@ -654,7 +657,7 @@ theorem padicMatrixExp_zero (ℓ : ℕ) [Fact ℓ.Prime] (n : ℕ) :
 theorem zero_mem_padicLieAlgebra (ℓ : ℕ) [Fact ℓ.Prime] {n : ℕ}
     (H : Subgroup (GL (Fin n) ℚ_[ℓ])) :
     (0 : Matrix (Fin n) (Fin n) ℚ_[ℓ]) ∈ padicLieAlgebra ℓ H := by
-  refine ⟨0, fun k _ => ⟨?_, 1, ?_, H.one_mem⟩⟩
+  refine ⟨0, fun k _ => ⟨?_, 1, ?_, subset_closure H.one_mem⟩⟩
   · refine summable_of_ne_finset_zero (s := {0}) fun j hj => ?_
     simp only [Finset.mem_singleton] at hj
     rw [smul_zero, zero_pow hj, smul_zero]
@@ -735,7 +738,8 @@ theorem sampleNilpSL2_mem_padicLieAlgebra_SL2 :
           simp [sampleNilpSL2, Matrix.mul_apply, Fin.sum_univ_two]⟩
   refine ⟨hsum, g, ?_, ?_⟩
   · exact (padicMatrixExp_smul_nilp c).symm
-  · change Matrix.GeneralLinearGroup.det g = 1
+  · apply subset_closure
+    change Matrix.GeneralLinearGroup.det g = 1
     apply Units.ext
     change (1 + c • sampleNilpSL2).det = 1
     rw [Matrix.det_fin_two]

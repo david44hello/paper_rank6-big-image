@@ -102,9 +102,9 @@ theorem isAutomorphicIso_trans {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (hstab₂ : IsStable F n V₂)
     (h₁₂ : IsAutomorphicIso F n V₁ W₁ V₂ W₂) (h₂₃ : IsAutomorphicIso F n V₂ W₂ V₃ W₃) :
     IsAutomorphicIso F n V₁ W₁ V₃ W₃ := by
-  rcases h₁₂ with ⟨f₁, hfin₁, hinf₁, hlie₁⟩
-  rcases h₂₃ with ⟨f₂, hfin₂, hinf₂, hlie₂⟩
-  refine ⟨f₁.trans f₂, ?_, ?_, ?_⟩
+  rcases h₁₂ with ⟨hV₁, hW₁, hle₁, _, _, _, f₁, hfin₁, hinf₁, hlie₁⟩
+  rcases h₂₃ with ⟨_, _, _, hV₃, hW₃, hle₃, f₂, hfin₂, hinf₂, hlie₂⟩
+  refine ⟨hV₁, hW₁, hle₁, hV₃, hW₃, hle₃, f₁.trans f₂, ?_, ?_, ?_⟩
   · intro g φ hφ ψ hψ heq
     obtain ⟨χ, hχeq⟩ := Submodule.Quotient.mk_surjective (p := W₂.comap V₂.subtype)
       (f₁ (Submodule.Quotient.mk φ))
@@ -486,7 +486,7 @@ theorem quad_selftwist_automorphic_of_galois
       IsPrimeCyclicExtension F L 2 η_quad ∧
       IsAutomorphicIso F 4 (twistSubmodule η_quad V_P) (twistSubmodule η_quad W_P) V_P W_P := by
   classical
-  obtain ⟨L, _, _, _, η_quad, hcyc, hη_unit, _, S_η, _, hS_η⟩ :=
+  obtain ⟨L, _, _, _, η_quad, hcyc, hη_unit, _, _, S_η, _, hS_η⟩ :=
     hG.galois_cft_and_dual_bridge.2.1 F p ι η_gal hquad hnt hopen hfin
   obtain ⟨_, S_P, α_P, _, _, hαP_sat, _⟩ :=
     hL.cuspidal_satake_basics.1 F 4 V_P W_P hP_cusp hP_unit

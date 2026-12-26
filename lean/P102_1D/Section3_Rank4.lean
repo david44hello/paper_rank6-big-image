@@ -113,7 +113,8 @@ theorem dual_sym2_or_ext2_pole_gives_multiplier
     sym2_or_ext2_pole_gives_multiplier hL hn hRd.1 hRd.2.1 hcc_d hα_d hν_unit hν_unram hpole
   unfold IsOrdinaryMultiplier at hmult_d ⊢
   rw [contragredientSubmodule_involutive, contragredientSubmodule_involutive] at hmult_d
-  have hcontr := (hL.twist_dual_compat.2.2.2 F n _ _ _ _).2.1 hmult_d
+  have hcontr := (hL.twist_dual_compat.2.2.2 F n _ _ _ _).2.1
+    ((hL.twist_dual_compat.2.2.2 F n V_R W_R V_R W_R).2.2.1 ν.inv hcusp.1) hRd.1.1 hmult_d
   rw [contragredientSubmodule_twist, contragredientSubmodule_twist,
       contragredientSubmodule_involutive, contragredientSubmodule_involutive] at hcontr
   have hinv_inv : ν.inv.inv = ν := by
@@ -934,7 +935,8 @@ theorem prop3_2_rank4_ordinary_multiplier
     refine ⟨d'.inv, ?_⟩
     unfold IsOrdinaryMultiplier at hd' ⊢
     rw [contragredientSubmodule_involutive, contragredientSubmodule_involutive] at hd'
-    have hcontr := (hL.twist_dual_compat.2.2.2 F 4 _ _ _ _).2.1 hd'
+    have hcontr := (hL.twist_dual_compat.2.2.2 F 4 _ _ _ _).2.1
+      ((hL.twist_dual_compat.2.2.2 F 4 V_R W_R V_R W_R).2.2.1 d' hcusp.1) hRd.1.1 hd'
     rwa [contragredientSubmodule_twist, contragredientSubmodule_twist,
         contragredientSubmodule_involutive, contragredientSubmodule_involutive] at hcontr
 

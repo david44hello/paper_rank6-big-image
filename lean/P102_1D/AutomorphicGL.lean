@@ -1,6 +1,28 @@
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
-public import Mathlib
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Topology.Algebra.Field
+public import Mathlib.Topology.Algebra.Group.Units
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.NumberTheory.NumberField.AdeleRing
+public import Mathlib.NumberTheory.NumberField.InfiniteAdeleRing
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+public import Mathlib.RingTheory.DedekindDomain.FiniteAdeleRing
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.RingTheory.PowerSeries.Inverse
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.FieldSimp
 
 @[expose] public section
 
@@ -35,7 +57,7 @@ namespace P102_1D.Automorphic
 /-! ### 1. Totally Real and CM Number Fields -/
 
 /-- A CM number field: a totally imaginary quadratic extension of a totally real subfield `F⁺`
-(the paper §1.1; `[BLGGT, §2.1]`). -/
+(Paper `102-1D-A` §1.1; `[BLGGT, §2.1]`). -/
 def IsCMField (F : Type*) [Field F] [NumberField F] : Prop :=
   NumberField.IsTotallyComplex F ∧
     ∃ Fplus : IntermediateField ℚ F,
@@ -128,7 +150,7 @@ def placeNorm (F : Type*) [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞
 
 open Classical in
 /-- Normalized archimedean absolute value `|x|_v`: `|x|` at real places and `|z|^2 = z z̄`
-at complex places (the paper §2.1). -/
+at complex places (Paper `102-1D-A` §2.1). -/
 def infPlaceAbs (F : Type*) [Field F] [NumberField F]
     (v : InfinitePlace F) (x : v.Completion) : ℝ :=
   if v.IsReal then ‖x‖ else ‖x‖ ^ 2
@@ -392,7 +414,10 @@ def lieDerivInf {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (φ : AdelicGL F n → ℂ) : AdelicGL F n → ℂ :=
   fun g => deriv (fun t : ℝ => φ (g.1 * expInfAt v ((realScalarInCompletion v t) • X), g.2)) 0
 
-/-- The `k`-th Capelli/Casimir element in `Z(U(gl_n(F_v)))` at an archimedean place `v`. -/
+/-- The `k`-th Capelli/Casimir element in `Z(U(gl_n(F_v)))` for a **real** archimedean place `v`
+(used exclusively under `v.IsReal` in `IsAutomorphicForm.zFinite` and `IsRegularAlgebraic`;
+complex places use the separated holomorphic/antiholomorphic operators `holCasimirInf` and
+`antiHolCasimirInf` below). -/
 def casimirInf {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (v : InfinitePlace F) (k : ℕ) (φ : AdelicGL F n → ℂ) : AdelicGL F n → ℂ :=
   ∑ idx : Fin k → Fin n,
@@ -465,7 +490,7 @@ structure IsAutomorphicForm (F : Type*) [Field F] [NumberField F] (n : ℕ)
   kFinite : FiniteDimensional ℂ
     (Submodule.span ℂ {ψ | ∃ k : GL (Fin n) (InfAdeles F), IsMaximalCompactInf k ∧ ψ = rightInf k φ})
   zFinite : ∃ W : Submodule ℂ (AdelicGL F n → ℂ), FiniteDimensional ℂ W ∧ φ ∈ W ∧
-    (∀ (v : InfinitePlace F) (_ : v.IsReal) (k : ℕ), 1 ≤ k → k ≤ n → ∀ ψ ∈ W, casimirInf v k ψ ∈ W) ∧
+    (∀ (v : InfinitePlace F) (_hv : v.IsReal) (k : ℕ), 1 ≤ k → k ≤ n → ∀ ψ ∈ W, casimirInf v k ψ ∈ W) ∧
     (∀ (v : InfinitePlace F) (hv : v.IsComplex) (k : ℕ), 1 ≤ k → k ≤ n → ∀ ψ ∈ W,
       holCasimirInf v hv k ψ ∈ W ∧ antiHolCasimirInf v hv k ψ ∈ W)
   moderate : ∀ h : GL (Fin n) (FinAdeles F), ∃ (C : ℝ) (N : ℕ), ∀ g : GL (Fin n) (InfAdeles F),
@@ -598,10 +623,38 @@ def IsAutomorphicRep (F : Type*) [Field F] [NumberField F] (n : ℕ)
   (∀ φ ∈ V, IsAutomorphicForm F n φ) ∧ IsStable F n V ∧ IsStable F n W ∧ W < V ∧
     ∀ U : Submodule ℂ (AdelicGL F n → ℂ), IsStable F n U → W ≤ U → U ≤ V → U = W ∨ U = V
 
-/-- Irreducible cuspidal automorphic representation of `GL_n(𝔸_F)`. -/
+/-- `(g_∞, K_∞) × GL_n(𝔸_F^f)`-module isomorphism between stable subquotients `V₁ / W₁ ≃ V₂ / W₂`. -/
+def IsAutomorphicIso (F : Type*) [Field F] [NumberField F] (n : ℕ)
+    (V₁ W₁ V₂ W₂ : Submodule ℂ (AdelicGL F n → ℂ)) : Prop :=
+  IsStable F n V₁ ∧ IsStable F n W₁ ∧ W₁ ≤ V₁ ∧
+  IsStable F n V₂ ∧ IsStable F n W₂ ∧ W₂ ≤ V₂ ∧
+  ∃ f : (V₁ ⧸ W₁.comap V₁.subtype) ≃ₗ[ℂ] (V₂ ⧸ W₂.comap V₂.subtype),
+    (∀ (h : GL (Fin n) (FinAdeles F)) (φ : V₁) (hφ : rightFin h φ.1 ∈ V₁)
+       (ψ : V₂) (hψ : rightFin h ψ.1 ∈ V₂),
+      f (Submodule.Quotient.mk φ) = Submodule.Quotient.mk ψ →
+      f (Submodule.Quotient.mk ⟨rightFin h φ.1, hφ⟩) =
+        Submodule.Quotient.mk ⟨rightFin h ψ.1, hψ⟩) ∧
+    (∀ (k : GL (Fin n) (InfAdeles F)) (_ : IsMaximalCompactInf k)
+       (φ : V₁) (hφ : rightInf k φ.1 ∈ V₁) (ψ : V₂) (hψ : rightInf k ψ.1 ∈ V₂),
+      f (Submodule.Quotient.mk φ) = Submodule.Quotient.mk ψ →
+      f (Submodule.Quotient.mk ⟨rightInf k φ.1, hφ⟩) =
+        Submodule.Quotient.mk ⟨rightInf k ψ.1, hψ⟩) ∧
+    (∀ (v : InfinitePlace F) (X : Matrix (Fin n) (Fin n) v.Completion)
+       (φ : V₁) (hφ : lieDerivInf v X φ.1 ∈ V₁) (ψ : V₂) (hψ : lieDerivInf v X ψ.1 ∈ V₂),
+      f (Submodule.Quotient.mk φ) = Submodule.Quotient.mk ψ →
+      f (Submodule.Quotient.mk ⟨lieDerivInf v X φ.1, hφ⟩) =
+        Submodule.Quotient.mk ⟨lieDerivInf v X ψ.1, hψ⟩)
+
+/-- Irreducible cuspidal automorphic representation of `GL_n(𝔸_F)` (Borel–Jacquet; presentation-
+invariant): an irreducible automorphic subquotient `V / W` isomorphic as a
+`(g_∞, K_∞) × GL_n(𝔸_F^f)`-module to an irreducible subrepresentation `V₀ / ⊥` of cuspidal
+automorphic forms. -/
 def IsCuspidalAutomorphicRep (F : Type*) [Field F] [NumberField F] (n : ℕ)
     (V W : Submodule ℂ (AdelicGL F n → ℂ)) : Prop :=
-  IsAutomorphicRep F n V W ∧ ∀ φ ∈ V, IsCuspidalForm F n φ
+  IsAutomorphicRep F n V W ∧
+    ∃ V₀ : Submodule ℂ (AdelicGL F n → ℂ),
+      IsAutomorphicRep F n V₀ ⊥ ∧ (∀ φ ∈ V₀, IsCuspidalForm F n φ) ∧
+      IsAutomorphicIso F n V W V₀ ⊥
 
 /-- Central character `ω_c` of an automorphic representation `V / W`. -/
 def HasCentralCharacter (F : Type*) [Field F] [NumberField F] (n : ℕ)
@@ -609,11 +662,12 @@ def HasCentralCharacter (F : Type*) [Field F] [NumberField F] (n : ℕ)
   ∀ (z : IdeleGroup F) (φ : AdelicGL F n → ℂ), φ ∈ V →
     (fun g => φ (centralEmbed F n z * g) - (ω_c z : ℂ) * φ g) ∈ W
 
-/-- Unitarity of an automorphic representation `V / W`: existence of a genuine positive-definite
-`(g_∞, K_∞) × GL_n(𝔸_F^f)`-invariant Hermitian sesquilinear form on `V / W` (`ℂ`-linear in arg 1,
-conjugate-symmetric hence conjugate-linear in arg 2). -/
+/-- Unitarity of an automorphic representation `V / W`: `(V, W)` is a genuine automorphic
+representation together with a positive-definite `(g_∞, K_∞) × GL_n(𝔸_F^f)`-invariant Hermitian
+sesquilinear form on `V / W` (`ℂ`-linear in arg 1, conjugate-symmetric hence conjugate-linear in arg 2). -/
 def IsUnitaryAutomorphicRep (F : Type*) [Field F] [NumberField F] (n : ℕ)
     (V W : Submodule ℂ (AdelicGL F n → ℂ)) : Prop :=
+  IsAutomorphicRep F n V W ∧
   ∃ H : V → V → ℂ,
     (∀ φ₁ φ₂ ψ, H (φ₁ + φ₂) ψ = H φ₁ ψ + H φ₂ ψ) ∧
     (∀ (c : ℂ) φ ψ, H (c • φ) ψ = c * H φ ψ) ∧
@@ -714,7 +768,7 @@ def hcScalar (n k : ℕ) (μ : Multiset ℂ) : ℂ :=
   PowerSeries.coeff (k + 1) (hcSeries n μ)
 
 /-- Regular algebraic automorphic representation of `GL_n(𝔸_F)` (Clozel; `[BLGGT, §2.1]`;
-the paper §2.1):
+Paper `102-1D-A` §2.1):
 - At every real place `v`, the infinitesimal character `μ_v` has `n` distinct exponents in
   `(n - 1)/2 + ℤ`, matching the eigenvalues of `casimirInf v k` via `hcScalar n k μ_v`.
 - At every complex place `v`, both holomorphic (`μ_v`) and anti-holomorphic (`ν_v`) infinitesimal
@@ -785,34 +839,11 @@ def normTwistSubmodule {F : Type*} [Field F] [NumberField F] {n : ℕ}
        map_smul' := fun _ _ => by ext g; simp [normTwistForm]; ring } :
       (AdelicGL F n → ℂ) →ₗ[ℂ] (AdelicGL F n → ℂ))
 
-/-- `(g_∞, K_∞) × GL_n(𝔸_F^f)`-module isomorphism between subquotients `V₁ / W₁ ≃ V₂ / W₂`. -/
-def IsAutomorphicIso (F : Type*) [Field F] [NumberField F] (n : ℕ)
-    (V₁ W₁ V₂ W₂ : Submodule ℂ (AdelicGL F n → ℂ)) : Prop :=
-  ∃ f : (V₁ ⧸ W₁.comap V₁.subtype) ≃ₗ[ℂ] (V₂ ⧸ W₂.comap V₂.subtype),
-    (∀ (h : GL (Fin n) (FinAdeles F)) (φ : V₁) (hφ : rightFin h φ.1 ∈ V₁)
-       (ψ : V₂) (hψ : rightFin h ψ.1 ∈ V₂),
-      f (Submodule.Quotient.mk φ) = Submodule.Quotient.mk ψ →
-      f (Submodule.Quotient.mk ⟨rightFin h φ.1, hφ⟩) =
-        Submodule.Quotient.mk ⟨rightFin h ψ.1, hψ⟩) ∧
-    (∀ (k : GL (Fin n) (InfAdeles F)) (_ : IsMaximalCompactInf k)
-       (φ : V₁) (hφ : rightInf k φ.1 ∈ V₁) (ψ : V₂) (hψ : rightInf k ψ.1 ∈ V₂),
-      f (Submodule.Quotient.mk φ) = Submodule.Quotient.mk ψ →
-      f (Submodule.Quotient.mk ⟨rightInf k φ.1, hφ⟩) =
-        Submodule.Quotient.mk ⟨rightInf k ψ.1, hψ⟩) ∧
-    (∀ (v : InfinitePlace F) (X : Matrix (Fin n) (Fin n) v.Completion)
-       (φ : V₁) (hφ : lieDerivInf v X φ.1 ∈ V₁) (ψ : V₂) (hψ : lieDerivInf v X ψ.1 ∈ V₂),
-      f (Submodule.Quotient.mk φ) = Submodule.Quotient.mk ψ →
-      f (Submodule.Quotient.mk ⟨lieDerivInf v X φ.1, hφ⟩) =
-        Submodule.Quotient.mk ⟨lieDerivInf v X ψ.1, hψ⟩)
-
-/-- `R` is the unitary normalization of `π = R |det|^t` (`t ∈ ℝ`) (Paper §2.1):
-`V_R / W_R` is an irreducible unitary automorphic representation (`IsAutomorphicRep` and
-`IsUnitaryAutomorphicRep`) with `π ≃ R |det|^t`. -/
+/-- `R` is the unitary normalization of `π = R |det|^t` (`t ∈ ℝ`) (Paper §2.1). -/
 def IsUnitaryNormalization (F : Type*) [Field F] [NumberField F] (n : ℕ)
     (V_pi W_pi V_R W_R : Submodule ℂ (AdelicGL F n → ℂ)) (t : ℝ) : Prop :=
   IsUnitaryAutomorphicRep F n V_R W_R ∧
-    IsAutomorphicIso F n V_pi W_pi (normTwistSubmodule t V_R) (normTwistSubmodule t W_R) ∧
-    IsAutomorphicRep F n V_R W_R
+    IsAutomorphicIso F n V_pi W_pi (normTwistSubmodule t V_R) (normTwistSubmodule t W_R)
 
 /-- Ordinary multiplier `d` of `R`: a Hecke character with `R^∨ ⊗ d ≃ R` (Paper §1.1). -/
 def IsOrdinaryMultiplier (F : Type*) [Field F] [NumberField F] (n : ℕ)
@@ -865,11 +896,11 @@ def IsBaseChange (F L : Type*) [Field F] [NumberField F] [Field L] [NumberField 
     (V_F W_F : Submodule ℂ (AdelicGL F n → ℂ)) : Prop :=
   ∃ S : Finset (HeightOneSpectrum (𝓞 F)),
     ∀ (v : HeightOneSpectrum (𝓞 F)), v ∉ S →
-      (∃ α : Fin n → ℂ, SatakeAt F n V_F W_F v α) ∧
       ∀ (w : HeightOneSpectrum (𝓞 L)),
         (∀ x : 𝓞 F, x ∈ v.asIdeal ↔
           (⟨algebraMap F L x.1,
             x.2.map ((IsScalarTower.toAlgHom ℚ F L).restrictScalars ℤ)⟩ : 𝓞 L) ∈ w.asIdeal) →
+        (∃ α : Fin n → ℂ, SatakeAt F n V_F W_F v α) ∧
         ∀ (α : Fin n → ℂ), SatakeAt F n V_F W_F v α →
           ∃ f_deg : ℕ, (placeNorm F v) ^ f_deg = placeNorm L w ∧
             SatakeAt L n V_L W_L w (fun i => (α i) ^ f_deg)
@@ -1048,20 +1079,33 @@ theorem trivialGL1_isCuspidalAutomorphicRep :
     rw [h, Submodule.mem_bot] at h1
     have := congr_fun h1 1
     simp [constOneForm] at this
-  refine ⟨⟨fun φ hφ => (hmem_form φ hφ).1, hstable, hbot_stable, hne, ?_⟩, hmem_form⟩
-  intro U _ _ hUle
-  by_cases hU : U = ⊥
-  · exact Or.inl hU
-  · right
-    refine le_antisymm hUle ?_
-    rw [trivialGL1Submodule, Submodule.span_singleton_le_iff_mem]
-    obtain ⟨φ, hφU, hφ0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hU
-    have hφV := hUle hφU
-    rw [trivialGL1Submodule, Submodule.mem_span_singleton] at hφV
-    rcases hφV with ⟨c, rfl⟩
-    have hc : c ≠ 0 := fun hc0 => hφ0 (by simp [hc0])
-    have := U.smul_mem c⁻¹ hφU
-    rwa [smul_smul, inv_mul_cancel₀ hc, one_smul] at this
+  have hrep : IsAutomorphicRep ℚ 1 trivialGL1Submodule ⊥ := by
+    refine ⟨fun φ hφ => (hmem_form φ hφ).1, hstable, hbot_stable, hne, ?_⟩
+    intro U _ _ hUle
+    by_cases hU : U = ⊥
+    · exact Or.inl hU
+    · right
+      refine le_antisymm hUle ?_
+      rw [trivialGL1Submodule, Submodule.span_singleton_le_iff_mem]
+      obtain ⟨φ, hφU, hφ0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hU
+      have hφV := hUle hφU
+      rw [trivialGL1Submodule, Submodule.mem_span_singleton] at hφV
+      rcases hφV with ⟨c, rfl⟩
+      have hc : c ≠ 0 := fun hc0 => hφ0 (by simp [hc0])
+      have := U.smul_mem c⁻¹ hφU
+      rwa [smul_smul, inv_mul_cancel₀ hc, one_smul] at this
+  have hqeq : ∀ {φ ψ : trivialGL1Submodule},
+      (LinearEquiv.refl ℂ (↥trivialGL1Submodule ⧸ Submodule.comap trivialGL1Submodule.subtype ⊥))
+        (Submodule.Quotient.mk φ) = Submodule.Quotient.mk ψ → φ = ψ := by
+    intro φ ψ heq
+    rw [LinearEquiv.refl_apply, Submodule.Quotient.eq] at heq
+    exact sub_eq_zero.mp (by simpa using heq)
+  exact ⟨hrep, trivialGL1Submodule, hrep, hmem_form,
+    hstable, hbot_stable, bot_le, hstable, hbot_stable, bot_le,
+    LinearEquiv.refl ℂ _,
+    fun _ _ _ _ _ heq => by cases hqeq heq; rfl,
+    fun _ _ _ _ _ _ heq => by cases hqeq heq; rfl,
+    fun _ _ _ _ _ _ heq => by cases hqeq heq; rfl⟩
 
 theorem hcScalar_one_zero (k : ℕ) (hk : 1 ≤ k) : hcScalar 1 k {(0 : ℂ)} = 0 := by
   unfold hcScalar hcSeries hcNumer hcDenom hcShift
@@ -1104,7 +1148,8 @@ theorem trivialGL1_hasCentralCharacter :
 
 theorem trivialGL1_isUnitary :
     IsUnitaryAutomorphicRep ℚ 1 trivialGL1Submodule ⊥ := by
-  refine ⟨fun φ ψ => φ.1 1 * starRingEnd ℂ (ψ.1 1), ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨trivialGL1_isCuspidalAutomorphicRep.1,
+    fun φ ψ => φ.1 1 * starRingEnd ℂ (ψ.1 1), ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro φ₁ φ₂ ψ; simp [add_mul]
   · intro c φ ψ; simp [mul_assoc]
   · intro φ ψ hφ; rw [Submodule.mem_bot] at hφ; simp [hφ]

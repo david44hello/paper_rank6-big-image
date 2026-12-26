@@ -1,3 +1,4 @@
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0.
 module
 
 public import P102_1D.AutomorphicGL
@@ -217,20 +218,115 @@ def lieDerivCurveGSpin6 {F : Type*} [Field F] [NumberField F]
     (γ : ℝ → GSpin6Group (InfAdeles F)) (φ : AdelicGSpin6 F → ℂ) : AdelicGSpin6 F → ℂ :=
   fun g => deriv (fun t : ℝ => φ (g.1 * γ t, g.2)) 0
 
-/-- Stability of a subspace of automorphic forms on `GSpin_6(𝔸_F)` under `K_∞`, `GSpin_6(𝔸_F^f)`,
-and 1-parameter archimedean curves. -/
+/-- Smooth 1-parameter archimedean subgroup `γ : ℝ → GSpin_6(F_∞)`: a group homomorphism from
+`(ℝ, +)` whose `GL_1(F_∞)` and `GL_4(F_∞)` coordinates are `C^∞` curves in `ArchCoordSpace`. -/
+def IsSmoothOneParamGSpin6 {F : Type*} [Field F] [NumberField F]
+    (γ : ℝ → GSpin6Group (InfAdeles F)) : Prop :=
+  γ 0 = 1 ∧ (∀ s t : ℝ, γ (s + t) = γ s * γ t) ∧
+  ∃ (c1 : ℝ → ArchCoordSpace F 1) (c4 : ℝ → ArchCoordSpace F 4),
+    ContDiff ℝ (⊤ : ℕ∞) c1 ∧ ContDiff ℝ (⊤ : ℕ∞) c4 ∧
+    ∀ t : ℝ,
+      infMatOfCoords (c1 t) 0 0 = (γ t).1.1.val ∧
+      infMatOfCoords (c4 t) = (γ t).1.2.val
+
+/-- Full center `Z(GSpin_6)(𝔸_F) = {(t, z I_4) : t^2 = z^4}` (including finite-order central
+elements such as `(-1, I_4)`). -/
+def fullCenterGSpin6 (F : Type*) [Field F] [NumberField F] : Subgroup (AdelicGSpin6 F) where
+  carrier := {z | (∃ c₁ : (InfAdeles F)ˣ, z.1.1.2.val = Matrix.scalar (Fin 4) (c₁ : InfAdeles F)) ∧
+                  (∃ c₂ : (FinAdeles F)ˣ, z.2.1.2.val = Matrix.scalar (Fin 4) (c₂ : FinAdeles F))}
+  one_mem' := ⟨⟨1, by ext i j; simp [Matrix.scalar_apply, Matrix.one_apply]⟩,
+               ⟨1, by ext i j; simp [Matrix.scalar_apply, Matrix.one_apply]⟩⟩
+  mul_mem' := by
+    rintro a b ⟨⟨c₁, hc₁⟩, ⟨c₂, hc₂⟩⟩ ⟨⟨d₁, hd₁⟩, ⟨d₂, hd₂⟩⟩
+    refine ⟨⟨c₁ * d₁, ?_⟩, ⟨c₂ * d₂, ?_⟩⟩
+    · change a.1.1.2.val * b.1.1.2.val = _; rw [hc₁, hd₁, ← map_mul]; rfl
+    · change a.2.1.2.val * b.2.1.2.val = _; rw [hc₂, hd₂, ← map_mul]; rfl
+  inv_mem' := by
+    rintro a ⟨⟨c₁, hc₁⟩, ⟨c₂, hc₂⟩⟩
+    refine ⟨⟨c₁⁻¹, ?_⟩, ⟨c₂⁻¹, ?_⟩⟩
+    · have h : a.1.1.2.val * Matrix.scalar (Fin 4) ((c₁⁻¹ : (InfAdeles F)ˣ) : InfAdeles F) = 1 := by
+        rw [hc₁, ← map_mul]; simp
+      have h2 := congrArg (fun M => a.1.1.2.inv * M) h
+      simpa [← Matrix.mul_assoc, a.1.1.2.inv_val] using h2.symm
+    · have h : a.2.1.2.val * Matrix.scalar (Fin 4) ((c₂⁻¹ : (FinAdeles F)ˣ) : FinAdeles F) = 1 := by
+        rw [hc₂, ← map_mul]; simp
+      have h2 := congrArg (fun M => a.2.1.2.inv * M) h
+      simpa [← Matrix.mul_assoc, a.2.1.2.inv_val] using h2.symm
+
+/-- Subgroup `Z(GSpin_6)(𝔸_F) · GSpin_6(F) ≤ GSpin_6(𝔸_F)`. -/
+def centerAndRationalGSpin6 (F : Type*) [Field F] [NumberField F] : Subgroup (AdelicGSpin6 F) :=
+  fullCenterGSpin6 F ⊔ (rationalPointGSpin6 F).range
+
+/-- Right-coset equivalence relation for `Z(GSpin_6)(𝔸_F) GSpin_6(F) \ GSpin_6(𝔸_F)`. -/
+def rightCosetSetoidGSpin6 (F : Type*) [Field F] [NumberField F] : Setoid (AdelicGSpin6 F) where
+  r g₁ g₂ := g₁ * g₂⁻¹ ∈ centerAndRationalGSpin6 F
+  iseqv :=
+    { refl := fun g => by simp [(centerAndRationalGSpin6 F).one_mem]
+      symm := fun {g₁ g₂} h => by
+        have h' := (centerAndRationalGSpin6 F).inv_mem h
+        simpa [mul_inv_rev] using h'
+      trans := fun {g₁ g₂ g₃} h₁₂ h₂₃ => by
+        have h' := (centerAndRationalGSpin6 F).mul_mem h₁₂ h₂₃
+        simpa [mul_assoc] using h' }
+
+/-- Homogeneous quotient space `Z(GSpin_6)(𝔸_F) GSpin_6(F) \ GSpin_6(𝔸_F)`. -/
+def GSpin6ModCenter (F : Type*) [Field F] [NumberField F] : Type _ :=
+  Quotient (rightCosetSetoidGSpin6 F)
+
+instance (F : Type*) [Field F] [NumberField F] :
+    MulAction (AdelicGSpin6 F)ᵐᵒᵖ (GSpin6ModCenter F) where
+  smul g q := Quotient.liftOn q
+    (fun x => Quotient.mk (rightCosetSetoidGSpin6 F) (x * g.unop))
+    (fun a b hab => by
+      apply Quotient.sound
+      change (a * g.unop) * (b * g.unop)⁻¹ ∈ centerAndRationalGSpin6 F
+      have h1 : (a * g.unop) * (b * g.unop)⁻¹ = a * b⁻¹ := by group
+      rw [h1]; exact hab)
+  one_smul q := Quotient.inductionOn q fun x => by
+    change Quotient.mk (rightCosetSetoidGSpin6 F) (x * 1) = Quotient.mk (rightCosetSetoidGSpin6 F) x
+    simp
+  mul_smul g₁ g₂ q := Quotient.inductionOn q fun x => by
+    change Quotient.mk (rightCosetSetoidGSpin6 F) (x * (g₂.unop * g₁.unop)) =
+      Quotient.mk (rightCosetSetoidGSpin6 F) ((x * g₂.unop) * g₁.unop)
+    rw [mul_assoc]
+
+instance (F : Type*) [Field F] [NumberField F] : TopologicalSpace (GSpin6ModCenter F) :=
+  instTopologicalSpaceQuotient
+
+/-- An automorphic form `φ` on `GSpin_6(𝔸_F)` is square-integrable modulo the full center
+`Z(GSpin_6)(𝔸_F)`: it transforms by a unitary character `ω_Z` of `Z(GSpin_6)(𝔸_F)` and `‖φ‖^2` is
+integrable against every nonzero finite right-`GSpin_6(𝔸_F)`-invariant Borel measure `μ` on
+`Z(GSpin_6)(𝔸_F) GSpin_6(F) \ GSpin_6(𝔸_F)` (excluding continuous-spectrum Eisenstein series). -/
+def IsSquareIntegrableModCenterGSpin6 (F : Type*) [Field F] [NumberField F]
+    (φ : AdelicGSpin6 F → ℂ) : Prop :=
+  IsAutomorphicFormGSpin6 F φ ∧
+  ∃ ω_Z : fullCenterGSpin6 F →* ℂˣ,
+    (∀ z, ‖(ω_Z z : ℂ)‖ = 1) ∧
+    (∀ (z : fullCenterGSpin6 F) (g : AdelicGSpin6 F), φ (z.1 * g) = (ω_Z z : ℂ) * φ g) ∧
+    letI : MeasurableSpace (GSpin6ModCenter F) := borel (GSpin6ModCenter F)
+    ∀ (f : GSpin6ModCenter F → ℝ),
+      (∀ g : AdelicGSpin6 F, f (Quotient.mk (rightCosetSetoidGSpin6 F) g) = ‖φ g‖ ^ 2) →
+      ∀ (μ : Measure (GSpin6ModCenter F)),
+        μ ≠ 0 → IsFiniteMeasure μ →
+        SMulInvariantMeasure (AdelicGSpin6 F)ᵐᵒᵖ (GSpin6ModCenter F) μ →
+        Integrable f μ
+
+/-- Stability of a subspace of automorphic forms on `GSpin_6(𝔸_F)` under `GSpin_6(𝔸_F^f)`,
+`K_∞`, and smooth 1-parameter archimedean Lie derivatives. -/
 def IsStableGSpin6 (F : Type*) [Field F] [NumberField F]
     (V : Submodule ℂ (AdelicGSpin6 F → ℂ)) : Prop :=
   (∀ φ ∈ V, ∀ h, rightFinGSpin6 h φ ∈ V) ∧
-  (∀ φ ∈ V, ∀ k, IsMaximalCompactGSpin6 k → rightInfGSpin6 k φ ∈ V)
+  (∀ φ ∈ V, ∀ k, IsMaximalCompactGSpin6 k → rightInfGSpin6 k φ ∈ V) ∧
+  (∀ φ ∈ V, ∀ γ, IsSmoothOneParamGSpin6 γ → lieDerivCurveGSpin6 γ φ ∈ V)
 
-/-- Discrete automorphic representation of `GSpin_6(𝔸_F)`: irreducible subquotient of automorphic
-forms with a genuine positive-definite Hermitian **sesquilinear** pairing (`ℂ`-linear in arg 1,
-conjugate-symmetric) invariant under `GSpin_6(𝔸_F^f)`, `K_∞`, and skew-symmetric under smooth
-1-parameter archimedean subgroups (`[HS]`, `[GT]`). -/
+/-- Discrete automorphic representation of `GSpin_6(𝔸_F)` (`[HS]`, `[GT]`): irreducible
+subrepresentation (`W = ⊥`) of square-integrable automorphic forms modulo the full center
+`Z(GSpin_6)(𝔸_F)`, stable under the full `(𝔤_∞, K_∞) × GSpin_6(𝔸_F^f)`-action with a genuine
+positive-definite invariant Hermitian sesquilinear pairing. -/
 def IsDiscreteAutomorphicRepGSpin6 (F : Type*) [Field F] [NumberField F]
     (V W : Submodule ℂ (AdelicGSpin6 F → ℂ)) : Prop :=
-  (∀ φ ∈ V, IsAutomorphicFormGSpin6 F φ) ∧ IsStableGSpin6 F V ∧ IsStableGSpin6 F W ∧ W < V ∧
+  (∀ φ ∈ V, IsSquareIntegrableModCenterGSpin6 F φ) ∧
+  IsStableGSpin6 F V ∧ IsStableGSpin6 F W ∧ W = ⊥ ∧ W < V ∧
   (∀ U : Submodule ℂ (AdelicGSpin6 F → ℂ), IsStableGSpin6 F U → W ≤ U → U ≤ V → U = W ∨ U = V) ∧
   ∃ H : V → V → ℂ,
     (∀ φ₁ φ₂ ψ, H (φ₁ + φ₂) ψ = H φ₁ ψ + H φ₂ ψ) ∧
@@ -244,7 +340,7 @@ def IsDiscreteAutomorphicRepGSpin6 (F : Type*) [Field F] [NumberField F]
     (∀ (k : GSpin6Group (InfAdeles F)) (_ : IsMaximalCompactGSpin6 k) (φ ψ : V)
        (hφ : rightInfGSpin6 k φ.1 ∈ V) (hψ : rightInfGSpin6 k ψ.1 ∈ V),
       H ⟨rightInfGSpin6 k φ.1, hφ⟩ ⟨rightInfGSpin6 k ψ.1, hψ⟩ = H φ ψ) ∧
-    (∀ (γ : ℝ → GSpin6Group (InfAdeles F)), γ 0 = 1 → (∀ s t, γ (s + t) = γ s * γ t) →
+    (∀ (γ : ℝ → GSpin6Group (InfAdeles F)), IsSmoothOneParamGSpin6 γ →
        ∀ (φ ψ : V) (hφ : lieDerivCurveGSpin6 γ φ.1 ∈ V) (hψ : lieDerivCurveGSpin6 γ ψ.1 ∈ V),
       H ⟨lieDerivCurveGSpin6 γ φ.1, hφ⟩ ψ + H φ ⟨lieDerivCurveGSpin6 γ ψ.1, hψ⟩ = 0)
 
@@ -315,7 +411,7 @@ def IsHeckeCosetRepsGSpin6 {F : Type*} [Field F] [NumberField F]
 supported at `v` and every complete set `R` of left `K_{G,v}`-coset reps with Iwasawa
 upper-triangular representatives `b(r) ∈ B(F_v)` (`b(r)⁻¹ r ∈ K_{G,v}`), the spherical Hecke
 operator `∑_{r ∈ R} rightFinGSpin6 r` acts on every `K_{G,v}`-invariant vector in `V_G / W_G` by
-the exact Cartier–Satake eigenvalue `∑_{r ∈ R} gspin6IwasawaTerm F v s α (valSim (b r)) (valDiag (b r))`.
+the exact Cartier–Satake eigenvalue `∑_{r ∈ R} gspin6IwasawaTerm F v s α (gspin6ValSim v (b r)) (gspin6ValDiag v (b r))`.
 This pins ALL 4 independent Satake invariants of `GSO_6(ℂ)` simultaneously and matches `q_v^2` on
 the standard coweight `(ϖ, diag(ϖ, ϖ, 1, 1))`. -/
 def SatakeAtGSpin6 (F : Type*) [Field F] [NumberField F]
@@ -454,17 +550,39 @@ theorem trivialGSpin6_isDiscreteAutomorphicRep :
             FiniteDimensional.span_of_finite ℂ (Set.finite_singleton _)
           exact Submodule.finiteDimensional_of_le hle
         moderate := fun _ => ⟨‖c‖, 0, fun _ => by simp [constOneGSpin6]⟩ }
-  refine ⟨hforms, ?_, ?_, ?_, ?_, ?_⟩
-  · refine ⟨?_, ?_⟩
+  have hl2 : ∀ φ ∈ trivialGSpin6Submodule, IsSquareIntegrableModCenterGSpin6 ℚ φ := by
+    intro φ hφ
+    refine ⟨hforms φ hφ, 1, fun _ => by simp, ?_, ?_⟩
+    · rw [trivialGSpin6Submodule, Submodule.mem_span_singleton] at hφ
+      rcases hφ with ⟨c, rfl⟩
+      intro z g; simp [constOneGSpin6]
+    · intro f hf μ _ hfin _
+      rw [trivialGSpin6Submodule, Submodule.mem_span_singleton] at hφ
+      rcases hφ with ⟨c, rfl⟩
+      have hfconst : f = fun _ => ‖c‖ ^ 2 := by
+        funext q
+        refine Quotient.inductionOn q fun g => ?_
+        simpa [constOneGSpin6] using hf g
+      rw [hfconst]
+      exact integrable_const (‖c‖ ^ 2)
+  refine ⟨hl2, ?_, ?_, rfl, ?_, ?_, ?_⟩
+  · refine ⟨?_, ?_, ?_⟩
     · intro φ hφ h
       rw [trivialGSpin6Submodule, Submodule.mem_span_singleton] at hφ ⊢
       rcases hφ with ⟨c, rfl⟩; exact ⟨c, rfl⟩
     · intro φ hφ k _
       rw [trivialGSpin6Submodule, Submodule.mem_span_singleton] at hφ ⊢
       rcases hφ with ⟨c, rfl⟩; exact ⟨c, rfl⟩
-  · refine ⟨?_, ?_⟩ <;> intro φ hφ <;> rw [Submodule.mem_bot] at hφ <;> subst hφ
+    · intro φ hφ γ _
+      rw [trivialGSpin6Submodule, Submodule.mem_span_singleton] at hφ ⊢
+      rcases hφ with ⟨c, rfl⟩
+      refine ⟨0, ?_⟩
+      ext g
+      simp [lieDerivCurveGSpin6, constOneGSpin6, deriv_const]
+  · refine ⟨?_, ?_, ?_⟩ <;> intro φ hφ <;> rw [Submodule.mem_bot] at hφ <;> subst hφ
     · intro h; ext g; rfl
     · intro k _; ext g; rfl
+    · intro γ _; ext g; simp [lieDerivCurveGSpin6, deriv_const]
   · rw [bot_lt_iff_ne_bot]
     intro h
     have h1 : constOneGSpin6 ∈ trivialGSpin6Submodule :=
@@ -523,7 +641,7 @@ theorem trivialGSpin6_isDiscreteAutomorphicRep :
       have hv2 : ∀ g, ψ.1 g = c₂ := fun g => by
         have := congr_fun hc₂ g; simpa [constOneGSpin6] using this.symm
       simp [rightInfGSpin6, hv1, hv2]
-    · intro γ _ _ φ ψ _ _
+    · intro γ _ φ ψ _ _
       have h1 : φ.1 ∈ trivialGSpin6Submodule := φ.2
       have h2 : ψ.1 ∈ trivialGSpin6Submodule := ψ.2
       unfold trivialGSpin6Submodule at h1 h2

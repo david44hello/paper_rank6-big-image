@@ -9,6 +9,7 @@ public import P102_1D.GSpin6AndTransfers
 public import P102_1D.VirtualLCalculus
 public import P102_1D.Perm4AndWeights
 public import P102_1D.RepAlgebra
+public import P102_1D.Stage2Algebra
 public import P102_1D.ExternalInputs
 public import P102_1D.HeckeLocalHelpers
 public import P102_1D.TransferHelpers
@@ -25,6 +26,7 @@ public import P102_1D.Section4_TheoremC1
 public import P102_1D.Section5_TheoremB
 public import P102_1D.Section78_VListIdentities
 public import P102_1D.Section678_AnalyticTests
+public import P102_1D.Section678_TheoremC234
 
 @[expose] public section
 

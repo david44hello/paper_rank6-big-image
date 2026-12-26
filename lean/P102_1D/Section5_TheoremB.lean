@@ -166,7 +166,7 @@ theorem no_quad_selftwist_of_twisted_ext2
       IsAutomorphicIso F 4 (twistSubmodule (η_quad.npow k) V_P) (twistSubmodule (η_quad.npow k) W_P)
         V_P W_P := ⟨1, le_rfl, by omega, by rwa [heckeChar_npow_one]⟩
   obtain ⟨_, V_sub, W_sub, V_pi_sub, W_pi_sub, t_sub, _, hsub_props,
-      ⟨_, S_LP, α_sub, hα_sub_sat, hP_bc_match, _⟩⟩ :=
+      ⟨_, _, _, _, _, _, S_LP, α_sub, hα_sub_sat, hP_bc_match, _⟩⟩ :=
     (hBC.cyclic_base_change F L 2 4 (by omega) η_quad V_pi4 W_pi4 V_P W_P t₄ hcyc h4_cusp h4_reg h4_unit).2 hst_ex
   have hsub_cusp : ∀ i : Fin 2, IsCuspidalAutomorphicRep L 2 (V_sub i) (W_sub i) := fun i =>
     hL.cuspidal_satake_basics.2.1 L 2 (V_pi_sub i) (W_pi_sub i) (V_sub i) (W_sub i) t_sub
@@ -248,7 +248,7 @@ theorem no_quad_selftwist_of_twisted_ext2
   by_cases hRst : ∃ k : ℕ, 1 ≤ k ∧ k < 2 ∧
       IsAutomorphicIso F 6 (twistSubmodule (η_quad.npow k) V_R) (twistSubmodule (η_quad.npow k) W_R)
         V_R W_R
-  · obtain ⟨_, V_r, W_r, V_pir, W_pir, t_r, _, hr_props, ⟨_, S_Lr, α_r, hαr_sat, hR_match, _⟩⟩ :=
+  · obtain ⟨_, V_r, W_r, V_pir, W_pir, t_r, _, hr_props, ⟨_, _, _, _, _, _, S_Lr, α_r, hαr_sat, hR_match, _⟩⟩ :=
       (hBC.cyclic_base_change F L 2 6 (by omega) η_quad V_pi6 W_pi6 V_R W_R t₆ hcyc h6_cusp h6_reg h6_unit).2 hRst
     refine hfinish S_Lr 2 (fun _ => 3) V_r W_r α_r (fun i => ⟨by omega,
       hL.cuspidal_satake_basics.2.1 L 3 (V_pir i) (W_pir i) (V_r i) (W_r i) t_r
@@ -283,7 +283,7 @@ theorem no_quad_selftwist_of_twisted_ext2
       obtain ⟨_, ⟨β, hβ_sat⟩, hmatch⟩ := hS_tr (contractPlace F L w) (hS_tr_above w hw_tr)
       obtain ⟨α, hα_sat, hspec⟩ := hmatch β hβ_sat
       obtain ⟨f_deg, hf_norm, hf_sat⟩ :=
-        (hbcF (contractPlace F L w) (hS_bc_above w hw_bc)).2 w (fun _ => Iff.rfl) α hα_sat
+        (hbcF (contractPlace F L w) (hS_bc_above w hw_bc) w (fun _ => Iff.rfl)).2 α hα_sat
       exact ⟨β, α, f_deg, hβ_sat, hα_sat, hspec, hf_norm, hf_sat⟩
     let α_L : SatakeFamily L 6 := fun w =>
       if hw : w ∉ S_LR then
@@ -469,7 +469,10 @@ theorem theoremB_twisted_wedge2_CM
     unfold IsOrdinaryMultiplier at hd
     rw [contragredientSubmodule_twist, contragredientSubmodule_twist,
         twistSubmodule_mul, twistSubmodule_mul] at hd
-    have htw := (hL.twist_dual_compat.2.2.2 F 4 _ _ _ _).2.2 θ.inv hd
+    have htw := (hL.twist_dual_compat.2.2.2 F 4 _ _ _ _).2.2.2 θ.inv
+      ((hL.twist_dual_compat.2.2.2 F 4 _ _ ⊥ ⊥).2.2.1 (d.mul θ.inv)
+        (hL.twist_dual_compat.2.2.1 F 4 V_P W_P hP_cusp hP_unit).1.1)
+      ((hL.twist_dual_compat.2.2.2 F 4 V_P W_P ⊥ ⊥).2.2.1 θ hP_cusp.1) hd
     rw [twistSubmodule_mul, twistSubmodule_mul, twistSubmodule_mul, twistSubmodule_mul,
         twistSubmodule_of_trivial (heckeChar_inv_mul_self θ),
         twistSubmodule_of_trivial (heckeChar_inv_mul_self θ)] at htw
@@ -480,7 +483,8 @@ theorem theoremB_twisted_wedge2_CM
   have hU_irr : IsIrreducible U :=
     corollary3_3_rank4_irreducible hL hG h4_cusp h4_reg h4_unit hPt_no_mult hU_att hU_dR
   -- Match `ρ ≃ β ⊗ ∧² U` by Kim's transfer!
-  obtain ⟨β, hρ_iso⟩ := hgal θ V_pi4 W_pi4 p ι ρ U hθ_unit h4_unit hatt hU_att
+  obtain ⟨β, hρ_iso⟩ :=
+    hgal θ V_pi4 W_pi4 p ι ρ U hθ_unit h4_cusp h4_reg h4_unit hatt hU_att hU_dR
   -- Note `R = (η · θ⁻²) ⊗ ∧²(P ⊗ θ)`!
   let η' : HeckeChar F := η.mul (θ.inv.mul θ.inv)
   have hη'_unit : IsUnitaryHeckeChar η' :=
@@ -641,7 +645,7 @@ theorem theoremB_sym2_pole_delta_one_CM
         hd_unit hd_unram hα hpole hδ1 hsq
   obtain ⟨V_G, W_G, hG_tr⟩ := hGSpin
   obtain ⟨η, V_P, W_P, hη_unit, hP_disc, htr⟩ :=
-    hB.hiraga_saito_restriction F V_G W_G V_R W_R hG_tr
+    hB.hiraga_saito_restriction F V_G W_G V_R W_R hR_cusp h6_unit.1 hG_tr
   have hP_cusp : IsCuspidalAutomorphicRep F 4 V_P W_P :=
     moeglin_waldspurger_forces_cuspidal hL hB hR_cusp h6_unit.1 hη_unit hP_disc htr
   exact theoremB_twisted_wedge2_CM hL hBC hG hB hA hCM h6_cusp h6_reg h6_unit
@@ -1060,12 +1064,12 @@ theorem theoremB_twisted_wedge2_unitary
       have hv_bcR : v ∉ S_bcR := fun h => hv_all (Finset.mem_union_left _ (Finset.mem_union_right _ h))
       have hv_bcP : v ∉ S_bcP := fun h => hv_all (Finset.mem_union_right _ h)
       obtain ⟨_, ⟨β₀, hβ₀_sat⟩, hmatch₀⟩ := hS_tr v hv_tr
-      obtain ⟨f₀, hf₀_norm, hf₀_sat⟩ := (hbcP v hv_bcP).2 w (fun _ => Iff.rfl) β₀ hβ₀_sat
+      obtain ⟨f₀, hf₀_norm, hf₀_sat⟩ := (hbcP v hv_bcP w (fun _ => Iff.rfl)).2 β₀ hβ₀_sat
       -- `SatakeAt` determines the spherical Hecke eigenvalues `e_k(β_L)`, hence `stdSpectrum β_L`
       -- uniquely via Vieta's formulas.
       refine ⟨hηL_unr w hw_η, ⟨fun i => (β₀ i) ^ f₀, hf₀_sat⟩, fun β_L hβL_sat => ?_⟩
       obtain ⟨α₀, hα₀_sat, hspec₀⟩ := hmatch₀ β₀ hβ₀_sat
-      obtain ⟨f₁, hf₁_norm, hf₁_sat⟩ := (hbcR v hv_bcR).2 w (fun _ => Iff.rfl) α₀ hα₀_sat
+      obtain ⟨f₁, hf₁_norm, hf₁_sat⟩ := (hbcR v hv_bcR w (fun _ => Iff.rfl)).2 α₀ hα₀_sat
       have hq_gt : 1 < (placeNorm F v : ℝ) := (hL.ramanujan_fin F 6 V_R W_R hR_cusp h6_unit.1 v α₀ hα₀_sat).1
       have hq_ge2 : 2 ≤ placeNorm F v := by
         have hq1 : 1 < placeNorm F v := by exact_mod_cast hq_gt

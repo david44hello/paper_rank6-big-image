@@ -111,7 +111,7 @@
    "configFile": "lakefile.toml"
   }
  ],
- "name": "rank6bigimage",
+ "name": "paper_rank6_big_image",
  "lakeDir": ".lake",
  "fixedToolchain": false
 }

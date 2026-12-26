@@ -161,7 +161,7 @@ theorem prop3_2_rank6_nonneg
         (m_u : ℂ) = heckeLocalVal F m v ∧
         vl (dualL W_v) * ch m_u = vl W_v ∧
         stdSpectrum (α v) = (W_v + B_v).map Units.val) :
-    ∃ d : HeckeChar F, IsOrdinaryMultiplier F 6 V_R W_R d := by
+    ∃ d : HeckeChar F, IsUnitaryHeckeChar d ∧ IsOrdinaryMultiplier F 6 V_R W_R d := by
   let x := b.mul m.inv
   let α_d : SatakeFamily F 6 := fun v i => (α v i)⁻¹
   have hRd := hL.twist_dual_compat.2.2.1 F 6 V_R W_R hcusp hunit
@@ -428,7 +428,7 @@ theorem prop3_2_rank6_nonneg
   have hm_eq_m0 : ∀ v, v ∉ S → heckeLocalVal F m v = heckeLocalVal F m₀ v := fun v hv => by
     simpa [hem_eq] using hm_val v (hm₀_unr v hv)
   by_cases hx0_triv : x₀.IsTrivial
-  · refine ⟨m₀, ?_⟩
+  · refine ⟨m₀, hm₀_u, ?_⟩
     have hRm := (hL.twist_dual_compat.2.2.1 F 6 (contragredientSubmodule V_R) (contragredientSubmodule W_R)
       hRd.1 hRd.2.1).2.2.2 m₀ hm₀_u
     refine hL.isobaric_uniqueness.1 F 6
@@ -541,16 +541,16 @@ theorem prop3_2_rank6_nonneg
               rw [h10', WithTop.coe_le_coe] at h10le
               simp only [← WithTop.coe_add, WithTop.coe_eq_coe] at hshift_ord; omega
     rcases hneg4 with h1 | h2 | h3 | h4
-    · exact ⟨c1.inv, sym2_or_ext2_pole_gives_multiplier hL (by omega) hcusp hunit hcc hα hc1_u hc1_unr
+    · exact ⟨c1.inv, heckeChar_inv_unitary hc1_u, sym2_or_ext2_pole_gives_multiplier hL (by omega) hcusp hunit hcc hα hc1_u hc1_unr
         (Or.inl ⟨L1, hL1_c.toIsEulerContinuationAt 1, h1⟩)⟩
-    · exact ⟨c2, dual_sym2_or_ext2_pole_gives_multiplier hL (by omega) hcusp hunit hcc hα hc2_u hc2_unr
+    · exact ⟨c2, hc2_u, dual_sym2_or_ext2_pole_gives_multiplier hL (by omega) hcusp hunit hcc hα hc2_u hc2_unr
         (Or.inr ⟨L2, hL2_c.toIsEulerContinuationAt 1, h2⟩)⟩
-    · exact ⟨c3, dual_sym2_or_ext2_pole_gives_multiplier hL (by omega) hcusp hunit hcc hα hc3_u hc3_unr
+    · exact ⟨c3, hc3_u, dual_sym2_or_ext2_pole_gives_multiplier hL (by omega) hcusp hunit hcc hα hc3_u hc3_unr
         (Or.inl ⟨L3, hL3_c.toIsEulerContinuationAt 1, h3⟩)⟩
-    · exact ⟨c4.inv, sym2_or_ext2_pole_gives_multiplier hL (by omega) hcusp hunit hcc hα hc4_u hc4_unr
+    · exact ⟨c4.inv, heckeChar_inv_unitary hc4_u, sym2_or_ext2_pole_gives_multiplier hL (by omega) hcusp hunit hcc hα hc4_u hc4_unr
         (Or.inr ⟨L4, hL4_c.toIsEulerContinuationAt 1, h4⟩)⟩
 
-theorem prop3_2_rank6_ordinary_multiplier
+theorem prop3_2_rank6_unitary_ordinary_multiplier
     (hL : AutomorphicLInputs)
     {F : Type} [Field F] [NumberField F]
     {V_R W_R : Submodule ℂ (AdelicGL F 6 → ℂ)} {ω_R b m : HeckeChar F}
@@ -568,7 +568,7 @@ theorem prop3_2_rank6_ordinary_multiplier
         (m_u : ℂ) = heckeLocalVal F m v ∧
         vl (dualL W_v) * ch m_u = vl W_v ∧
         stdSpectrum (α v) = (W_v + B_v).map Units.val) :
-    ∃ d : HeckeChar F, IsOrdinaryMultiplier F 6 V_R W_R d := by
+    ∃ d : HeckeChar F, IsUnitaryHeckeChar d ∧ IsOrdinaryMultiplier F 6 V_R W_R d := by
   obtain ⟨x₀, e, hx₀_u, hx_mod, hx_unr, hx_val⟩ := hL.hecke_modulus_decomp F (b.mul m.inv)
   obtain ⟨m₀, e_m, hm₀_u, hm_mod, hm_unr, hm_val⟩ := hL.hecke_modulus_decomp F m
   have hem_eq : e_m = -e / 3 := by
@@ -672,16 +672,39 @@ theorem prop3_2_rank6_ordinary_multiplier
         rw [hd, hsp, Multiset.map_map, Multiset.map_add, dualL, dualL,
           Multiset.map_add, Multiset.map_map, Multiset.map_map]
         congr 1 <;> (congr 1; ext u; simp)
-    obtain ⟨d', hd'⟩ := prop3_2_rank6_nonneg hL hRd.1 hRd.2.1 hcc_d hα_d
+    obtain ⟨d', hd'_u, hd'⟩ := prop3_2_rank6_nonneg hL hRd.1 hRd.2.1 hcc_d hα_d
       (heckeChar_inv_unitary hx₀_u) (heckeChar_inv_unitary hm₀_u)
       hx_inv_unr hm_inv_unr hx_inv_val hm_inv_val
       (by linarith) (by linarith) hsplit_d
-    refine ⟨d'.inv, ?_⟩
+    refine ⟨d'.inv, heckeChar_inv_unitary hd'_u, ?_⟩
     unfold IsOrdinaryMultiplier at hd' ⊢
     rw [contragredientSubmodule_involutive, contragredientSubmodule_involutive] at hd'
-    have hcontr := (hL.twist_dual_compat.2.2.2 F 6 _ _ _ _).2.1 hd'
+    have hcontr := (hL.twist_dual_compat.2.2.2 F 6 _ _ _ _).2.1
+      ((hL.twist_dual_compat.2.2.2 F 6 V_R W_R V_R W_R).2.2.1 d' hcusp.1) hRd.1.1 hd'
     rwa [contragredientSubmodule_twist, contragredientSubmodule_twist,
         contragredientSubmodule_involutive, contragredientSubmodule_involutive] at hcontr
+
+theorem prop3_2_rank6_ordinary_multiplier
+    (hL : AutomorphicLInputs)
+    {F : Type} [Field F] [NumberField F]
+    {V_R W_R : Submodule ℂ (AdelicGL F 6 → ℂ)} {ω_R b m : HeckeChar F}
+    {S : Finset (HeightOneSpectrum (𝓞 F))} {α : SatakeFamily F 6}
+    (hcusp : IsCuspidalAutomorphicRep F 6 V_R W_R)
+    (hunit : IsUnitaryAutomorphicRep F 6 V_R W_R)
+    (hcc : HasCentralCharacter F 6 V_R W_R ω_R)
+    (hω_unit : IsUnitaryHeckeChar ω_R)
+    (hα : IsSatakeFamilyOf F 6 V_R W_R S α)
+    (hdet : ∀ x, (ω_R.mul ω_R) x = ((m.npow 6).mul ((b.mul m.inv).npow 2)) x)
+    (hsplit : ∀ v : HeightOneSpectrum (𝓞 F), v ∉ S →
+      IsHeckeCharUnramifiedAt b v ∧ IsHeckeCharUnramifiedAt m v ∧
+      ∃ (W_v B_v : Multiset ℂˣ) (m_u : ℂˣ),
+        B_v.card = 2 ∧ (B_v.prod : ℂ) = heckeLocalVal F b v ∧
+        (m_u : ℂ) = heckeLocalVal F m v ∧
+        vl (dualL W_v) * ch m_u = vl W_v ∧
+        stdSpectrum (α v) = (W_v + B_v).map Units.val) :
+    ∃ d : HeckeChar F, IsOrdinaryMultiplier F 6 V_R W_R d := by
+  obtain ⟨d, _, hd⟩ := prop3_2_rank6_unitary_ordinary_multiplier hL hcusp hunit hcc hω_unit hα hdet hsplit
+  exact ⟨d, hd⟩
 
 /-! ### 2. Section 7.1, Eq. (7.1): Exclusion of Parallel Triples `R = A + u A` -/
 
@@ -973,7 +996,8 @@ theorem sec7_1_parallel_nonneg
     have h70 : meromorphicOrderAt L7 1 = (0 : ℤ) := by
       apply hL7_niso
       intro hiso
-      have hcontr := (hL.twist_dual_compat.2.2.2 F 6 _ _ _ _).2.1 hiso
+      have hcontr := (hL.twist_dual_compat.2.2.2 F 6 _ _ _ _).2.1
+        ((hL.twist_dual_compat.2.2.2 F 6 _ _ ⊥ ⊥).2.2.1 c7.inv hRd.1.1) hRd.1.1 hiso
       rw [contragredientSubmodule_twist, contragredientSubmodule_twist,
           contragredientSubmodule_involutive, contragredientSubmodule_involutive,
           heckeChar_inv_inv] at hcontr
@@ -1120,7 +1144,8 @@ theorem sec7_1_exclude_parallel_triples
             (twistSubmodule χ (contragredientSubmodule W_R))
             (contragredientSubmodule V_R) (contragredientSubmodule W_R) := by
       intro χ hχu hχnt h
-      have hc := (hL.twist_dual_compat.2.2.2 F 6 _ _ _ _).2.1 h
+      have hc := (hL.twist_dual_compat.2.2.2 F 6 _ _ _ _).2.1
+        ((hL.twist_dual_compat.2.2.2 F 6 _ _ ⊥ ⊥).2.2.1 χ hRd.1.1) hRd.1.1 h
       rw [contragredientSubmodule_twist, contragredientSubmodule_twist,
           contragredientSubmodule_involutive, contragredientSubmodule_involutive] at hc
       exact hno_st χ.inv (heckeChar_inv_unitary hχu)
@@ -1370,10 +1395,11 @@ theorem sec8_1_coset_trace_forces_multiplier
       IsHeckeCharUnramifiedAt η v ∧ IsHeckeCharUnramifiedAt a v ∧
       (heckeLocalVal F η v = 1 ∨
         (heckeLocalVal F η v = -1 ∧
-         ∃ (R_v : Multiset ℂˣ) (a_v : ℂˣ),
-           stdSpectrum (α v) = R_v.map Units.val ∧
-           (a_v : ℂ) = heckeLocalVal F a v ∧
-           vl (dualL R_v) * ch a_v = vl R_v))) :
+         ∃ (A_v B_v : Multiset ℂˣ),
+           A_v.card = 2 ∧
+           (A_v.prod : ℂ) = heckeLocalVal F a v ∧
+           B_v.map ((-1 : ℂˣ) * ·) = B_v ∧
+           stdSpectrum (α v) = (A_v + B_v).map Units.val))) :
     ∃ d : HeckeChar F, IsOrdinaryMultiplier F 6 V_R W_R d := by
   obtain ⟨a₀, e, ha₀_u, _, ha_unr, ha_val⟩ := hL.hecke_modulus_decomp F a
   -- Helper proving the result under `e ≤ 0` (`-e ≥ 0`)!
@@ -1390,10 +1416,11 @@ theorem sec8_1_coset_trace_forces_multiplier
       (∀ v, v ∉ S → IsHeckeCharUnramifiedAt η v ∧ IsHeckeCharUnramifiedAt a' v ∧
         (heckeLocalVal F η v = 1 ∨
           (heckeLocalVal F η v = -1 ∧
-           ∃ (R_v : Multiset ℂˣ) (a_v : ℂˣ),
-             stdSpectrum (α' v) = R_v.map Units.val ∧
-             (a_v : ℂ) = heckeLocalVal F a' v ∧
-             vl (dualL R_v) * ch a_v = vl R_v))) →
+           ∃ (A_v B_v : Multiset ℂˣ),
+             A_v.card = 2 ∧
+             (A_v.prod : ℂ) = heckeLocalVal F a' v ∧
+             B_v.map ((-1 : ℂˣ) * ·) = B_v ∧
+             stdSpectrum (α' v) = (A_v + B_v).map Units.val))) →
       ∃ d : HeckeChar F, IsOrdinaryMultiplier F 6 V W d := by
     intro V W a' a₀' e' α' hc hu hnost hα' ha₀'u ha'unr ha'val he'le hcos'
     let α'd : SatakeFamily F 6 := fun v i => (α' v i)⁻¹
@@ -1428,72 +1455,104 @@ theorem sec8_1_coset_trace_forces_multiplier
         twistedRankinLocalFactors F S α' α'd η v s *
         twistedRankinLocalFactors F S α' α' a₀'.inv v (s + ((-e' : ℝ) : ℂ)) := by
       intro ⟨v, hv⟩ s
-      obtain ⟨hηv, ha'v, h1 | ⟨hm1, R_v, a_v, hsp, ha_v, hRsd⟩⟩ := hcos' v hv
+      obtain ⟨hηv, ha'v, h1 | ⟨hm1, A_v, B_v, hA2, hAprod, hBneg, hsp⟩⟩ := hcos' v hv
       · -- `η_v = 1`: factors match identically!
         unfold twistedRankinLocalFactors
         rw [heckeLocalVal_trivial, h1, heckeLocalVal_mul hηv (heckeChar_inv_unramified (ha₀'_unr v hv)),
             h1, one_mul]
-      · -- `η_v = -1`: `R_v^∨ · a_v = R_v`, so `rankinSpectrum α' α'd = twistSpectrum a_v⁻¹ (rankinSpectrum α' α')`!
-        have hq0 : (placeNorm F v : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt (hq_pos ⟨v, hv⟩))
-        have hmeq : (dualL R_v).map (a_v * ·) = R_v := by
-          have h1' : vl ((dualL R_v).map (a_v * ·)) = vl R_v := by
-            rw [Rank6BigImage.SpectraAux.vl_map_mul, mul_comm]; exact hRsd
-          have := multiset_eq_of_vlist_sum_eq ({()} : Finset Unit) ({()} : Finset Unit)
-            (fun _ => (dualL R_v).map (a_v * ·)) (fun _ => R_v) (by simpa using h1')
-          simpa using this
-        have hstd_d : stdSpectrum (α'd v) = twistSpectrum (heckeLocalVal F a' v)⁻¹ (stdSpectrum (α' v)) := by
-          have h1' : stdSpectrum (α'd v) = (dualL R_v).map Units.val := by
-            have hd : stdSpectrum (α'd v) = (stdSpectrum (α' v)).map Inv.inv := by
-              unfold stdSpectrum α'd; rw [Multiset.map_coe, List.map_ofFn]; rfl
-            rw [hd, hsp, Multiset.map_map, dualL, Multiset.map_map]; congr 1; ext u; simp
-          have h2' : (dualL R_v) = R_v.map (a_v⁻¹ * ·) := by
-            conv_rhs => rw [← hmeq, Multiset.map_map]
-            exact (Multiset.map_id (dualL R_v)).symm.trans (by congr 1; ext u; simp)
-          rw [h1', h2', hsp, twistSpectrum, Multiset.map_map, Multiset.map_map, ← ha_v]
-          congr 1; ext u; simp
-        have hrank_eq : rankinSpectrum (α' v) (α'd v) =
-            twistSpectrum (heckeLocalVal F a' v)⁻¹ (rankinSpectrum (α' v) (α' v)) := by
-          have hpair : ∀ (β₁ β₂ : Fin 6 → ℂ),
-              rankinSpectrum β₁ β₂ = (stdSpectrum β₁).bind fun x => (stdSpectrum β₂).map (x * ·) := fun β₁ β₂ => by
-            unfold rankinSpectrum stdSpectrum
-            have hp : ((Finset.univ : Finset (Fin 6)).product Finset.univ).val =
-                (Finset.univ : Finset (Fin 6)).val.bind fun i =>
-                  (Finset.univ : Finset (Fin 6)).val.map fun j => (i, j) := by
-              change ((Finset.univ : Finset (Fin 6)) ×ˢ Finset.univ).val = _
-              rw [Finset.product_val]; rfl
-            have hf : ∀ β : Fin 6 → ℂ, Multiset.ofList (List.ofFn β) = (Finset.univ : Finset (Fin 6)).val.map β :=
-              fun β => by
-                have h1'' : (Finset.univ : Finset (Fin 6)).val = Multiset.ofList (List.finRange 6) := rfl
-                rw [h1'', Multiset.map_coe, ← List.ofFn_eq_map]
-            simp only [hp, hf, Multiset.map_bind, Multiset.bind_map, Multiset.map_map]
-            rfl
-          rw [hpair, hpair, hstd_d]
-          simp only [twistSpectrum, Multiset.map_bind, Multiset.map_map]
-          apply congrArg (Multiset.bind (stdSpectrum (α' v)))
-          funext x
-          exact congrArg (fun f => Multiset.map f (stdSpectrum (α' v)))
-            (funext fun y => mul_left_comm x (heckeLocalVal F a' v)⁻¹ y)
+      · -- `η_v = -1`: exact virtual-list identity (8.1) via `eq8_1_vlist_coset`!
+        set R_v : Multiset ℂˣ := A_v + B_v
+        set a_v : ℂˣ := A_v.prod
+        have hvl_eq : vl (R_v.bind fun x => (dualL R_v).map (x * ·)) +
+            vl ((R_v.bind fun x => R_v.map (x * ·)).map (((-1 : ℂˣ) * a_v⁻¹) * ·)) =
+            vl ((R_v.bind fun x => (dualL R_v).map (x * ·)).map ((-1 : ℂˣ) * ·)) +
+            vl ((R_v.bind fun x => R_v.map (x * ·)).map (a_v⁻¹ * ·)) := by
+          have hbind : ∀ s₁ s₂ : Multiset ℂˣ,
+              vl (s₁.bind fun x => s₂.map (x * ·)) = vl s₁ * vl s₂ := fun s₁ s₂ => by
+            induction s₁ using Multiset.induction_on with
+            | empty => simp [Rank6BigImage.SpectraAux.vl_zero]
+            | cons x t ih =>
+              rw [Multiset.cons_bind, Rank6BigImage.SpectraAux.vl_add,
+                Rank6BigImage.SpectraAux.vl_map_mul, ih,
+                Rank6BigImage.SpectraAux.vl_cons, add_mul]
+          rw [Rank6BigImage.SpectraAux.vl_map_mul, Rank6BigImage.SpectraAux.vl_map_mul,
+            Rank6BigImage.SpectraAux.vl_map_mul, hbind, hbind, Rank6BigImage.SpectraAux.ch_mul]
+          exact eq8_1_vlist_coset (-1 : ℂˣ) (by norm_num) A_v B_v hA2 hBneg
+        have hmset_eq : (R_v.bind fun x => (dualL R_v).map (x * ·)) +
+            ((R_v.bind fun x => R_v.map (x * ·)).map (((-1 : ℂˣ) * a_v⁻¹) * ·)) =
+            ((R_v.bind fun x => (dualL R_v).map (x * ·)).map ((-1 : ℂˣ) * ·)) +
+            ((R_v.bind fun x => R_v.map (x * ·)).map (a_v⁻¹ * ·)) := by
+          have h2 := multiset_eq_of_vlist_sum_eq (Finset.univ : Finset (Fin 2)) (Finset.univ : Finset (Fin 2))
+            (fun i => if i = 0 then (R_v.bind fun x => (dualL R_v).map (x * ·))
+              else ((R_v.bind fun x => R_v.map (x * ·)).map (((-1 : ℂˣ) * a_v⁻¹) * ·)))
+            (fun j => if j = 0 then ((R_v.bind fun x => (dualL R_v).map (x * ·)).map ((-1 : ℂˣ) * ·))
+              else ((R_v.bind fun x => R_v.map (x * ·)).map (a_v⁻¹ * ·)))
+            (by simpa [Fin.sum_univ_two] using hvl_eq)
+          simpa [Fin.sum_univ_two] using h2
+        have hpair : ∀ (β₁ β₂ : Fin 6 → ℂ),
+            rankinSpectrum β₁ β₂ = (stdSpectrum β₁).bind fun x => (stdSpectrum β₂).map (x * ·) := fun β₁ β₂ => by
+          unfold rankinSpectrum stdSpectrum
+          have hp : ((Finset.univ : Finset (Fin 6)).product Finset.univ).val =
+              (Finset.univ : Finset (Fin 6)).val.bind fun i =>
+                (Finset.univ : Finset (Fin 6)).val.map fun j => (i, j) := by
+            change ((Finset.univ : Finset (Fin 6)) ×ˢ Finset.univ).val = _
+            rw [Finset.product_val]; rfl
+          have hf : ∀ β : Fin 6 → ℂ, Multiset.ofList (List.ofFn β) = (Finset.univ : Finset (Fin 6)).val.map β :=
+            fun β => by
+              have h1'' : (Finset.univ : Finset (Fin 6)).val = Multiset.ofList (List.finRange 6) := rfl
+              rw [h1'', Multiset.map_coe, ← List.ofFn_eq_map]
+          simp only [hp, hf, Multiset.map_bind, Multiset.bind_map, Multiset.map_map]
+          rfl
+        have hstd_d : stdSpectrum (α'd v) = (dualL R_v).map Units.val := by
+          have hd : stdSpectrum (α'd v) = (stdSpectrum (α' v)).map Inv.inv := by
+            unfold stdSpectrum α'd; rw [Multiset.map_coe, List.map_ofFn]; rfl
+          rw [hd, hsp, Multiset.map_map, dualL, Multiset.map_map]; congr 1; ext u; simp
+        have hbind_val : ∀ s₁ s₂ : Multiset ℂˣ,
+            (s₁.bind fun x => s₂.map (x * ·)).map Units.val =
+              (s₁.map Units.val).bind fun x => (s₂.map Units.val).map (x * ·) := fun s₁ s₂ => by
+          simp only [Multiset.map_bind, Multiset.bind_map, Multiset.map_map, Function.comp_def, Units.val_mul]
+        have hr_d : rankinSpectrum (α' v) (α'd v) =
+            (R_v.bind fun x => (dualL R_v).map (x * ·)).map Units.val := by
+          rw [hpair, hsp, hstd_d, hbind_val]
+        have hr_s : rankinSpectrum (α' v) (α' v) =
+            (R_v.bind fun x => R_v.map (x * ·)).map Units.val := by
+          rw [hpair, hsp, hbind_val]
+        have hmap_val := congrArg (Multiset.map Units.val) hmset_eq
+        simp only [Multiset.map_add, Multiset.map_map, Function.comp_def, Units.val_mul,
+          Units.val_neg, Units.val_one, Units.val_inv_eq_inv_val] at hmap_val
         have ha'_inv : (heckeLocalVal F a' v)⁻¹ =
             heckeLocalVal F a₀'.inv v * (placeNorm F v : ℂ) ^ (-(-e' : ℝ) : ℂ) := by
           rw [ha'val v (ha₀'_unr v hv), mul_inv, heckeLocalVal_inv (ha₀'_unr v hv),
             Complex.ofReal_neg, Complex.cpow_neg, inv_inv]
           simp
+        have hspec_eq : rankinSpectrum (α' v) (α'd v) +
+            twistSpectrum (((-1 : ℂ) * heckeLocalVal F a₀'.inv v) * (placeNorm F v : ℂ) ^ (-(-e' : ℝ) : ℂ))
+              (rankinSpectrum (α' v) (α' v)) =
+            twistSpectrum (-1 : ℂ) (rankinSpectrum (α' v) (α'd v)) +
+            twistSpectrum (heckeLocalVal F a₀'.inv v * (placeNorm F v : ℂ) ^ (-(-e' : ℝ) : ℂ))
+              (rankinSpectrum (α' v) (α' v)) := by
+          rw [hr_d, hr_s]
+          unfold twistSpectrum
+          simp only [Multiset.map_map, Function.comp_def]
+          have hfn1 : (fun x : ℂˣ => (-1 : ℂ) * heckeLocalVal F a₀'.inv v * (placeNorm F v : ℂ) ^ (-(-e' : ℝ) : ℂ) * (x : ℂ)) =
+              (fun x : ℂˣ => (-1 : ℂ) * (a_v : ℂ)⁻¹ * (x : ℂ)) := by
+            funext x; rw [hAprod, ha'_inv]; ring
+          have hfn2 : (fun x : ℂˣ => heckeLocalVal F a₀'.inv v * (placeNorm F v : ℂ) ^ (-(-e' : ℝ) : ℂ) * (x : ℂ)) =
+              (fun x : ℂˣ => (a_v : ℂ)⁻¹ * (x : ℂ)) := by
+            funext x; rw [hAprod, ha'_inv]
+          rw [hfn1, hfn2]
+          exact hmap_val
         unfold twistedRankinLocalFactors
         rw [heckeLocalVal_trivial, hm1,
-            heckeLocalVal_mul hηv (heckeChar_inv_unramified (ha₀'_unr v hv)), hm1,
-            hrank_eq]
-        simp only [twistSpectrum, one_mul, Multiset.map_map, Function.comp_def]
-        have heq1 : (Multiset.map (fun x => (heckeLocalVal F a' v)⁻¹ * x) (rankinSpectrum (α' v) (α' v))) =
-            twistSpectrum (heckeLocalVal F a₀'.inv v * (placeNorm F v : ℂ) ^ (-(-e' : ℝ) : ℂ))
-              (rankinSpectrum (α' v) (α' v)) := by rw [← ha'_inv]; rfl
-        have heq2 : (Multiset.map (fun x => (-1 : ℂ) * ((heckeLocalVal F a' v)⁻¹ * x)) (rankinSpectrum (α' v) (α' v))) =
-            twistSpectrum (((-1 : ℂ) * heckeLocalVal F a₀'.inv v) * (placeNorm F v : ℂ) ^ (-(-e' : ℝ) : ℂ))
-              (rankinSpectrum (α' v) (α' v)) := by
-          unfold twistSpectrum; congr 1; ext z; rw [ha'_inv]; ring
-        rw [heq1, heq2,
-            localEulerFactor_shift _ _ _ (hq_pos ⟨v, hv⟩),
-            localEulerFactor_shift _ _ _ (hq_pos ⟨v, hv⟩)]
-        unfold twistSpectrum; ring
+            heckeLocalVal_mul hηv (heckeChar_inv_unramified (ha₀'_unr v hv)), hm1]
+        have htw1 : twistSpectrum (1 : ℂ) (rankinSpectrum (α' v) (α'd v)) =
+            rankinSpectrum (α' v) (α'd v) := by simp [twistSpectrum]
+        rw [htw1,
+            ← localEulerFactor_shift (rankinSpectrum (α' v) (α' v))
+              ((-1 : ℂ) * heckeLocalVal F a₀'.inv v) (placeNorm F v) (hq_pos ⟨v, hv⟩) (-e') s,
+            ← localEulerFactor_shift (rankinSpectrum (α' v) (α' v))
+              (heckeLocalVal F a₀'.inv v) (placeNorm F v) (hq_pos ⟨v, hv⟩) (-e') s,
+            ← localEulerFactor_add, ← localEulerFactor_add, hspec_eq]
     rcases hL1_c with ⟨hm1, σ1, he1⟩
     rcases hL2_c with ⟨hm2, σ2, he2⟩
     rcases hL3_c with ⟨hm3, σ3, he3⟩
@@ -1538,7 +1597,8 @@ theorem sec8_1_coset_trace_forces_multiplier
         have hsq : η x * η x = 1 := by simpa [HeckeChar.npow, HeckeChar.mul, trivialHeckeChar] using h2x
         exact inv_eq_of_mul_eq_one_left hsq
       rw [hηinv] at hiso
-      have hcontr := (hL.twist_dual_compat.2.2.2 F 6 _ _ _ _).2.1 hiso
+      have hcontr := (hL.twist_dual_compat.2.2.2 F 6 _ _ _ _).2.1
+        ((hL.twist_dual_compat.2.2.2 F 6 _ _ ⊥ ⊥).2.2.1 η hVd.1.1) hVd.1.1 hiso
       rw [contragredientSubmodule_twist, contragredientSubmodule_twist,
           contragredientSubmodule_involutive, contragredientSubmodule_involutive, hηinv] at hcontr
       exact hnost hcontr
@@ -1577,7 +1637,8 @@ theorem sec8_1_coset_trace_forces_multiplier
         (twistSubmodule η (contragredientSubmodule W_R))
         (contragredientSubmodule V_R) (contragredientSubmodule W_R) := by
       intro h
-      have hc := (hL.twist_dual_compat.2.2.2 F 6 _ _ _ _).2.1 h
+      have hc := (hL.twist_dual_compat.2.2.2 F 6 _ _ _ _).2.1
+        ((hL.twist_dual_compat.2.2.2 F 6 _ _ ⊥ ⊥).2.2.1 η hRd.1.1) hRd.1.1 h
       rw [contragredientSubmodule_twist, contragredientSubmodule_twist,
           contragredientSubmodule_involutive, contragredientSubmodule_involutive, hηinv] at hc
       exact hno_st hc
@@ -1597,29 +1658,37 @@ theorem sec8_1_coset_trace_forces_multiplier
     have hcos_d : ∀ v, v ∉ S → IsHeckeCharUnramifiedAt η v ∧ IsHeckeCharUnramifiedAt a.inv v ∧
         (heckeLocalVal F η v = 1 ∨
           (heckeLocalVal F η v = -1 ∧
-           ∃ (R_v : Multiset ℂˣ) (a_v : ℂˣ),
-             stdSpectrum (α_d v) = R_v.map Units.val ∧
-             (a_v : ℂ) = heckeLocalVal F a.inv v ∧
-             vl (dualL R_v) * ch a_v = vl R_v)) := by
+           ∃ (A_v B_v : Multiset ℂˣ),
+             A_v.card = 2 ∧
+             (A_v.prod : ℂ) = heckeLocalVal F a.inv v ∧
+             B_v.map ((-1 : ℂˣ) * ·) = B_v ∧
+             stdSpectrum (α_d v) = (A_v + B_v).map Units.val)) := by
       intro v hv
-      obtain ⟨hηv, hav, h1 | ⟨hm1, R_v, a_v, hsp, ha_v, hRsd⟩⟩ := hcoset v hv
+      obtain ⟨hηv, hav, h1 | ⟨hm1, A_v, B_v, hA2, hAprod, hBneg, hsp⟩⟩ := hcoset v hv
       · exact ⟨hηv, heckeChar_inv_unramified hav, Or.inl h1⟩
-      · refine ⟨hηv, heckeChar_inv_unramified hav, Or.inr ⟨hm1, dualL R_v, a_v⁻¹, ?_, ?_, ?_⟩⟩
+      · refine ⟨hηv, heckeChar_inv_unramified hav, Or.inr ⟨hm1, dualL A_v, dualL B_v, ?_, ?_, ?_, ?_⟩⟩
+        · simp [dualL, hA2]
+        · have hprodD : (dualL A_v).prod = A_v.prod⁻¹ := by
+            clear hA2 hAprod hBneg hsp
+            induction A_v using Multiset.induction_on with
+            | empty => simp [dualL]
+            | cons x s ih =>
+              rw [Rank6BigImage.SpectraAux.dualL_cons, Multiset.prod_cons, ih, Multiset.prod_cons,
+                mul_inv, mul_comm]
+          rw [hprodD, Units.val_inv_eq_inv_val, hAprod, heckeLocalVal_inv hav]
+        · conv_rhs => rw [← hBneg]
+          rw [dualL_map_mul]; simp
         · have hd : stdSpectrum (α_d v) = (stdSpectrum (α v)).map Inv.inv := by
             unfold stdSpectrum α_d; rw [Multiset.map_coe, List.map_ofFn]; rfl
-          rw [hd, hsp, Multiset.map_map, dualL, Multiset.map_map]; congr 1; ext u; simp
-        · rw [Units.val_inv_eq_inv_val, ha_v, heckeLocalVal_inv hav]
-        · have hdd : dualL (dualL R_v) = R_v := by simp [dualL, Multiset.map_map]
-          rw [hdd]
-          have h1' := congrArg (· * ch a_v⁻¹) hRsd
-          simpa [mul_assoc, Rank6BigImage.SpectraAux.ch_mul_inv] using h1'.symm
+          rw [hd, hsp, ← dualL_add, Multiset.map_map, dualL, Multiset.map_map]; congr 1; ext u; simp
     obtain ⟨d', hd'⟩ := hnonpos (contragredientSubmodule V_R) (contragredientSubmodule W_R)
       a.inv a₀.inv (-e) α_d hRd.1 hRd.2.1 hno_st_d hα_d (heckeChar_inv_unitary ha₀_u)
       ha_inv_unr ha_inv_val (by linarith) hcos_d
     refine ⟨d'.inv, ?_⟩
     unfold IsOrdinaryMultiplier at hd' ⊢
     rw [contragredientSubmodule_involutive, contragredientSubmodule_involutive] at hd'
-    have hcontr := (hL.twist_dual_compat.2.2.2 F 6 _ _ _ _).2.1 hd'
+    have hcontr := (hL.twist_dual_compat.2.2.2 F 6 _ _ _ _).2.1
+      ((hL.twist_dual_compat.2.2.2 F 6 V_R W_R V_R W_R).2.2.1 d' hcusp.1) hRd.1.1 hd'
     rwa [contragredientSubmodule_twist, contragredientSubmodule_twist,
         contragredientSubmodule_involutive, contragredientSubmodule_involutive] at hcontr
 

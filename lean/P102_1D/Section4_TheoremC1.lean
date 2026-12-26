@@ -313,7 +313,8 @@ theorem prop4_1_hecke_root_forces_quad_selftwist
     have hk : k = 1 := by omega
     subst hk
     rw [heckeChar_npow_one] at hst
-    have htw := (hL.twist_dual_compat.2.2.2 F 6 _ _ _ _).2.2 c hst
+    have htw := (hL.twist_dual_compat.2.2.2 F 6 _ _ _ _).2.2.2 c
+      ((hL.twist_dual_compat.2.2.2 F 6 V_P W_P V_P W_P).2.2.1 δ hP_prop.1.1) hP_prop.1.1 hst
     have hcomm : (c.mul δ).mul c.inv = δ := heckeChar_ext fun x => by
       change (c x * δ x) * (c x)⁻¹ = δ x
       rw [mul_comm (c x) (δ x), mul_assoc, mul_inv_cancel, mul_one]
@@ -340,7 +341,7 @@ theorem prop4_1_hecke_root_forces_quad_selftwist
     let α_Pv : Fin 6 → ℂ := fun i => heckeLocalVal F c.inv v * α v i
     have hαPv_sat : SatakeAt F 6 V_P W_P v α_Pv :=
       hP_prop.2.2 v (α v) (heckeChar_inv_unramified (hc_root v hvS).1) (hα_sat v hvS)
-    obtain ⟨f_deg, _, hf_sat⟩ := (hbc v hvbc).2 w (fun _ => Iff.rfl) α_Pv hαPv_sat
+    obtain ⟨f_deg, _, hf_sat⟩ := (hbc v hvbc w (fun _ => Iff.rfl)).2 α_Pv hαPv_sat
     refine ⟨fun i => (α_Pv i) ^ f_deg, hf_sat, ?_⟩
     have hmem := (hc_root v hvS).2
     unfold stdSpectrum at hmem ⊢
@@ -405,7 +406,7 @@ theorem corollary4_2_no_line
     by_cases hU0 : Module.finrank (AlgebraicClosure ℚ_[p]) U = 0
     · exact Or.inl (Submodule.finrank_eq_zero.mp hU0)
     · exact Or.inr (Submodule.eq_of_le_of_finrank_eq hUW (by omega))
-  obtain ⟨χ_gal, T, hχ_nt_g, hχ_ord_g, _, hTint, hT_pres⟩ :=
+  obtain ⟨χ_gal, T, _, hχ_nt_g, hχ_ord_g, _, hTint, hT_pres⟩ :=
     hC1.ht_regular_selftwist F V_pi W_pi V_R W_R t 2 (ω_R.mul (c.inv.npow 6)) p ι ρ
       hcusp hreg hunit hatt hdR Nat.prime_two hδq.1 hδ2 hδst
   obtain ⟨E, _, _, hE_dim⟩ :=
@@ -596,7 +597,7 @@ theorem isBaseChange_trans
   rcases h₂ with ⟨S_1, hS1⟩
   -- For each `w ∈ S_1`, collect its contraction `contractPlace F D₁ w` into `S_bad ⊆ Finset (HeightOneSpectrum (𝓞 F))`!
   let S_bad : Finset (HeightOneSpectrum (𝓞 F)) := S_F ∪ S_1.image (contractPlace F D₁)
-  refine ⟨S_bad, fun v hv => ⟨(hSF v (fun h => hv (Finset.mem_union_left _ h))).1, fun u huv α hα => ?_⟩⟩
+  refine ⟨S_bad, fun v hv u huv => ?_⟩
   have hvF : v ∉ S_F := fun h => hv (Finset.mem_union_left _ h)
   let w : HeightOneSpectrum (𝓞 D₁) := contractPlace D₁ D₂ u
   have hwv : ∀ x : 𝓞 F, x ∈ v.asIdeal ↔
@@ -618,8 +619,9 @@ theorem isBaseChange_trans
     exact (hwv x).symm
   have hw1 : w ∉ S_1 := fun hmem =>
     hv (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨w, hmem, hcw⟩))
-  obtain ⟨f₁, hf₁_norm, hf₁_sat⟩ := (hSF v hvF).2 w hwv α hα
-  obtain ⟨f₂, hf₂_norm, hf₂_sat⟩ := (hS1 w hw1).2 u (fun _ => Iff.rfl) (fun i => (α i) ^ f₁) hf₁_sat
+  refine ⟨(hSF v hvF w hwv).1, fun α hα => ?_⟩
+  obtain ⟨f₁, hf₁_norm, hf₁_sat⟩ := (hSF v hvF w hwv).2 α hα
+  obtain ⟨f₂, hf₂_norm, hf₂_sat⟩ := (hS1 w hw1 u (fun _ => Iff.rfl)).2 (fun i => (α i) ^ f₁) hf₁_sat
   refine ⟨f₁ * f₂, ?_, ?_⟩
   · rw [pow_mul, hf₁_norm, hf₂_norm]
   · convert hf₂_sat using 1
@@ -656,7 +658,7 @@ theorem solvable_trcm_tower_climb
     obtain ⟨_, S₀, α₀, _, _, hα₀_sat, _⟩ :=
       hL.cuspidal_satake_basics.1 F 6 V_R W_R hR_cusp hunit.1
     refine ⟨V_pi, W_pi, V_R, W_R, ρ, hcusp, hreg, hunit, ?_, hatt, hdR, hred⟩
-    refine ⟨S₀, fun v hv => ⟨⟨α₀ v, hα₀_sat v hv⟩, fun w hvw α hα => ⟨1, ?_, ?_⟩⟩⟩
+    refine ⟨S₀, fun v hv w hvw => ⟨⟨α₀ v, hα₀_sat v hv⟩, fun α hα => ⟨1, ?_, ?_⟩⟩⟩
     · have hveq : v = w := HeightOneSpectrum.ext (by ext x; exact hvw x)
       subst hveq; simp
     · have hveq : v = w := HeightOneSpectrum.ext (by ext x; exact hvw x)
@@ -667,15 +669,183 @@ theorem solvable_trcm_tower_climb
       ih hcusp hreg hunit hatt hdR hred
     obtain ⟨V_pi2, W_pi2, V_R2, W_R2, hc2, hr2, hu2, hbc12⟩ :=
       prime_cyclic_trcm_step_no_split hL hBC hG hB hD₂_trcm hcyc hc1 hr1 hu1 ha1 hred1
+    have hR1_cusp : IsCuspidalAutomorphicRep D₁ 6 V_R1 W_R1 :=
+      hL.cuspidal_satake_basics.2.1 D₁ 6 V_pi1 W_pi1 V_R1 W_R1 t hc1 hu1
+    have hR2_cusp : IsCuspidalAutomorphicRep D₂ 6 V_R2 W_R2 :=
+      hL.cuspidal_satake_basics.2.1 D₂ 6 V_pi2 W_pi2 V_R2 W_R2 t hc2 hu2
     obtain ⟨ρ₂, ha2, hdR2, hiso12, _⟩ :=
-      hC1.attached_restriction D₁ D₂ V_R1 W_R1 V_R2 W_R2 t p ι ρ₁ hbc12 ha1 hdR1
+      hC1.attached_restriction D₁ D₂ V_R1 W_R1 V_R2 W_R2 t p ι ρ₁ hR1_cusp hR2_cusp hbc12 ha1 hdR1
     exact ⟨V_pi2, W_pi2, V_R2, W_R2, ρ₂, hc2, hr2, hu2,
       isBaseChange_trans F D₁ D₂ hbc1 hbc12, ha2, hdR2,
       not_irreducible_of_resRep_iso hiso12 hred1⟩
 
+/-- Pure-Mathlib linear algebra: if `A ⊕ B = ⊤` are `G_F`-subreps, `A ≤ V`, `U ≤ V`, and `U` is a
+1D `H₀`-subrep, then either `U ≤ A` or the projection of `U` onto `B` along `A` is a 1D `H₀`-subrep
+contained in `V ⊓ B`. -/
+theorem line_projects_to_compl {F : Type*} [Field F] {p : ℕ} [Fact p.Prime] {n : ℕ}
+    {ρ : AlgClGaloisRep F p n} {H₀ : Subgroup (AbsGal F)}
+    {A B V U : Submodule (AlgebraicClosure ℚ_[p]) (Fin n → AlgebraicClosure ℚ_[p])}
+    (hA : IsSubrep ρ.toGL ⊤ A) (hB : IsSubrep ρ.toGL ⊤ B) (hcompl : IsCompl A B)
+    (hAV : A ≤ V) (hUV : U ≤ V)
+    (hUsub : IsSubrep ρ.toGL H₀ U) (hU1 : Module.finrank (AlgebraicClosure ℚ_[p]) U = 1) :
+    (U ≤ A) ∨
+    (∃ U' : Submodule (AlgebraicClosure ℚ_[p]) (Fin n → AlgebraicClosure ℚ_[p]),
+      U' ≤ V ⊓ B ∧ IsSubrep ρ.toGL H₀ U' ∧ Module.finrank (AlgebraicClosure ℚ_[p]) U' = 1) := by
+  let π : (Fin n → AlgebraicClosure ℚ_[p]) →ₗ[AlgebraicClosure ℚ_[p]] B :=
+    Submodule.projectionOnto B A hcompl.symm
+  let U' : Submodule (AlgebraicClosure ℚ_[p]) (Fin n → AlgebraicClosure ℚ_[p]) :=
+    (U.map π).map B.subtype
+  have hsplit : ∀ v : Fin n → AlgebraicClosure ℚ_[p],
+      ∃ a ∈ A, v = a + (π v).1 := by
+    intro v
+    have hv : v ∈ A ⊔ B := hcompl.sup_eq_top ▸ trivial
+    rcases Submodule.mem_sup.mp hv with ⟨a, ha, b, hb, rfl⟩
+    refine ⟨a, ha, ?_⟩
+    have hπ : π (a + b) = ⟨b, hb⟩ := by
+      rw [map_add, Submodule.projectionOnto_apply_right hcompl.symm ⟨a, ha⟩,
+        Submodule.projectionOnto_apply_left hcompl.symm ⟨b, hb⟩, zero_add]
+    rw [hπ]
+  have hπ_equiv : ∀ (g : AbsGal F) (v : Fin n → AlgebraicClosure ℚ_[p]),
+      (π (Matrix.mulVec (ρ.toGL g).val v)).1 = Matrix.mulVec (ρ.toGL g).val (π v).1 := by
+    intro g v
+    obtain ⟨a, ha, hv_eq⟩ := hsplit v
+    have hmul : Matrix.mulVec (ρ.toGL g).val v =
+        Matrix.mulVec (ρ.toGL g).val a + Matrix.mulVec (ρ.toGL g).val (π v).1 := by
+      conv_lhs => rw [hv_eq]
+      exact Matrix.mulVec_add _ _ _
+    have ha_mem : Matrix.mulVec (ρ.toGL g).val a ∈ A := hA g trivial a ha
+    have hb_mem : Matrix.mulVec (ρ.toGL g).val (π v).1 ∈ B := hB g trivial _ (π v).2
+    rw [hmul, map_add,
+      Submodule.projectionOnto_apply_right hcompl.symm ⟨_, ha_mem⟩,
+      Submodule.projectionOnto_apply_left hcompl.symm ⟨_, hb_mem⟩, zero_add]
+  by_cases hU'bot : U' = ⊥
+  · left
+    intro v hv
+    have hv0 : (π v).1 = 0 := by
+      have hmem : (π v).1 ∈ U' := ⟨π v, ⟨v, hv, rfl⟩, rfl⟩
+      rw [hU'bot] at hmem
+      simpa using hmem
+    obtain ⟨a, ha, hv_eq⟩ := hsplit v
+    rw [hv_eq, hv0, add_zero]
+    exact ha
+  · right
+    refine ⟨U', ?_, ?_, ?_⟩
+    · rintro _ ⟨_, ⟨u, hu, rfl⟩, rfl⟩
+      refine ⟨?_, (π u).2⟩
+      obtain ⟨a, ha, hu_eq⟩ := hsplit u
+      have hsub : (π u).1 = u - a := eq_sub_of_add_eq' hu_eq.symm
+      change (π u).1 ∈ V
+      rw [hsub]
+      exact V.sub_mem (hUV hu) (hAV ha)
+    · rintro g hg _ ⟨_, ⟨u, hu, rfl⟩, rfl⟩
+      refine ⟨π (Matrix.mulVec (ρ.toGL g).val u),
+        ⟨Matrix.mulVec (ρ.toGL g).val u, hUsub g hg u hu, rfl⟩, ?_⟩
+      exact hπ_equiv g u
+    · have hle : Module.finrank (AlgebraicClosure ℚ_[p]) U' ≤
+          Module.finrank (AlgebraicClosure ℚ_[p]) U :=
+        (Submodule.finrank_map_le B.subtype (U.map π)).trans (Submodule.finrank_map_le π U)
+      have hpos : 0 < Module.finrank (AlgebraicClosure ℚ_[p]) U' := by
+        by_contra h0; exact hU'bot (Submodule.finrank_eq_zero.mp (by omega))
+      omega
+
+/-- Pure-Mathlib helper for §4.2: every reducible line-free semisimple 6D rep `ρ` with a 1D
+`H₀`-subrep contains an irreducible `G_F`-constituent `W` with `2 ≤ dim W ≤ 4` and a 1D
+`H₀`-subrep `U ≤ W`. -/
+theorem exists_irred_constituent_with_line {F : Type*} [Field F] {p : ℕ} [Fact p.Prime]
+    (ρ : AlgClGaloisRep F p 6) (hss : IsSemisimple ρ)
+    (hred : ¬ IsIrreducible ρ) (hno_top : ¬ HasLineOn ρ ⊤)
+    {H₀ : Subgroup (AbsGal F)} (hline₀ : HasLineOn ρ H₀) :
+    ∃ W : Submodule (AlgebraicClosure ℚ_[p]) (Fin 6 → AlgebraicClosure ℚ_[p]),
+      TheoremC.IsIrreducibleSubrep ρ.toGL ⊤ W ∧
+      2 ≤ Module.finrank (AlgebraicClosure ℚ_[p]) W ∧
+      Module.finrank (AlgebraicClosure ℚ_[p]) W ≤ 4 ∧
+      ∃ U : Submodule (AlgebraicClosure ℚ_[p]) (Fin 6 → AlgebraicClosure ℚ_[p]),
+        U ≤ W ∧ IsSubrep ρ.toGL H₀ U ∧ Module.finrank (AlgebraicClosure ℚ_[p]) U = 1 := by
+  classical
+  have hdim6 : Module.finrank (AlgebraicClosure ℚ_[p]) (Fin 6 → AlgebraicClosure ℚ_[p]) = 6 := by simp
+  have hind : ∀ d : ℕ, ∀ V : Submodule (AlgebraicClosure ℚ_[p]) (Fin 6 → AlgebraicClosure ℚ_[p]),
+      IsSubrep ρ.toGL ⊤ V → Module.finrank (AlgebraicClosure ℚ_[p]) V = d →
+      (∃ U : Submodule (AlgebraicClosure ℚ_[p]) (Fin 6 → AlgebraicClosure ℚ_[p]),
+        U ≤ V ∧ IsSubrep ρ.toGL H₀ U ∧ Module.finrank (AlgebraicClosure ℚ_[p]) U = 1) →
+      ∃ W : Submodule (AlgebraicClosure ℚ_[p]) (Fin 6 → AlgebraicClosure ℚ_[p]),
+        W ≤ V ∧ TheoremC.IsIrreducibleSubrep ρ.toGL ⊤ W ∧
+        ∃ U : Submodule (AlgebraicClosure ℚ_[p]) (Fin 6 → AlgebraicClosure ℚ_[p]),
+          U ≤ W ∧ IsSubrep ρ.toGL H₀ U ∧ Module.finrank (AlgebraicClosure ℚ_[p]) U = 1 := by
+    intro d
+    induction d using Nat.strong_induction_on with
+    | h d ih =>
+      intro V hVsub hVd ⟨U, hUV, hUsub, hU1⟩
+      by_cases hVirr : TheoremC.IsIrreducibleSubrep ρ.toGL ⊤ V
+      · exact ⟨V, le_rfl, hVirr, U, hUV, hUsub, hU1⟩
+      · have hVne : V ≠ ⊥ := fun hbot => by
+          rw [hbot] at hUV
+          have hU0 : U = ⊥ := le_bot_iff.mp hUV
+          rw [hU0, finrank_bot] at hU1; omega
+        obtain ⟨A, hAV, hAsub, hAne, hAirr⟩ := exists_irred_subrep_on hVsub hVne
+        obtain ⟨A', hA'sub, hAA'_compl⟩ := hss A hAsub
+        rcases line_projects_to_compl hAsub hA'sub hAA'_compl hAV hUV hUsub hU1 with
+            hUA | ⟨U', hU'B, hU'sub, hU'1⟩
+        · exact ⟨A, hAV, ⟨hAsub, hAne, hAirr⟩, U, hUA, hUsub, hU1⟩
+        · let B : Submodule (AlgebraicClosure ℚ_[p]) (Fin 6 → AlgebraicClosure ℚ_[p]) := V ⊓ A'
+          have hBsub : IsSubrep ρ.toGL ⊤ B := fun g hg v hv => ⟨hVsub g hg v hv.1, hA'sub g hg v hv.2⟩
+          have hdisjAB : Disjoint A B := hAA'_compl.disjoint.mono_right inf_le_right
+          have hsupAB : A ⊔ B = V := by
+            rw [show B = A' ⊓ V from inf_comm V A', ← sup_inf_assoc_of_le A' hAV,
+              hAA'_compl.sup_eq_top, top_inf_eq]
+          have hA_pos : 0 < Module.finrank (AlgebraicClosure ℚ_[p]) A := by
+            by_contra h0; exact hAne (Submodule.finrank_eq_zero.mp (by omega))
+          have hsum_dim : Module.finrank (AlgebraicClosure ℚ_[p]) A +
+              Module.finrank (AlgebraicClosure ℚ_[p]) B = d := by
+            have h := Submodule.finrank_sup_add_finrank_inf_eq A B
+            rw [hdisjAB.eq_bot, finrank_bot, add_zero, hsupAB, hVd] at h
+            exact h.symm
+          have hBlt : Module.finrank (AlgebraicClosure ℚ_[p]) B < d := by omega
+          obtain ⟨W, hWB, hWirr, U'', hU''W, hU''sub, hU''1⟩ :=
+            ih (Module.finrank (AlgebraicClosure ℚ_[p]) B) hBlt B hBsub rfl ⟨U', hU'B, hU'sub, hU'1⟩
+          exact ⟨W, hWB.trans inf_le_left, hWirr, U'', hU''W, hU''sub, hU''1⟩
+  rcases hline₀ with ⟨U₀, hU₀sub, hU₀1⟩
+  obtain ⟨W, _, hWirr, U, hUW, hUsub, hU1⟩ :=
+    hind 6 ⊤ (fun _ _ _ _ => trivial) (by simp) ⟨U₀, le_top, hU₀sub, hU₀1⟩
+  have hW_pos : 0 < Module.finrank (AlgebraicClosure ℚ_[p]) W := by
+    by_contra h0; exact hWirr.2.1 (Submodule.finrank_eq_zero.mp (by omega))
+  have hW_ne1 : Module.finrank (AlgebraicClosure ℚ_[p]) W ≠ 1 := fun h1 => hno_top ⟨W, hWirr.1, h1⟩
+  have hW_lt6 : Module.finrank (AlgebraicClosure ℚ_[p]) W < 6 := by
+    have hle : Module.finrank (AlgebraicClosure ℚ_[p]) W ≤ 6 := (Submodule.finrank_le W).trans_eq hdim6
+    by_contra hge
+    have hWtop : W = ⊤ := Submodule.eq_top_of_finrank_eq ((by omega : _ = 6).trans hdim6.symm)
+    exact hred ⟨by omega, fun X hX => by
+      have := hWirr.2.2 X (hWtop ▸ le_top) hX
+      simpa [hWtop] using this⟩
+  have hW_ne5 : Module.finrank (AlgebraicClosure ℚ_[p]) W ≠ 5 := by
+    intro h5
+    obtain ⟨C, hCsub, hWC_compl⟩ := hss W hWirr.1
+    have hadd : Module.finrank (AlgebraicClosure ℚ_[p]) W +
+        Module.finrank (AlgebraicClosure ℚ_[p]) C = 6 := by
+      rw [Submodule.finrank_add_eq_of_isCompl hWC_compl, hdim6]
+    exact hno_top ⟨C, hCsub, by omega⟩
+  exact ⟨W, hWirr, by omega, by omega, U, hUW, hUsub, hU1⟩
+
+/-- Pure-Mathlib pigeonhole for §4.2: if `2 ≤ [D : K]` for number fields `K ⊆ D`, then there
+exist two distinct embeddings `τ₁ ≠ τ₂ : D →+* ℂ` agreeing on `K`. -/
+theorem exists_two_embeddings_agreeing_on (K D : Type) [Field K] [NumberField K]
+    [Field D] [NumberField D] [Algebra K D] (hdeg : 2 ≤ Module.finrank K D) :
+    ∃ τ₁ τ₂ : D →+* ℂ, τ₁ ≠ τ₂ ∧
+      τ₁.comp (algebraMap K D) = τ₂.comp (algebraMap K D) := by
+  have hcardK : Fintype.card (K →+* ℂ) = Module.finrank ℚ K := NumberField.Embeddings.card K ℂ
+  have hcardD : Fintype.card (D →+* ℂ) = Module.finrank ℚ D := NumberField.Embeddings.card D ℂ
+  have hmul : Module.finrank ℚ K * Module.finrank K D = Module.finrank ℚ D :=
+    Module.finrank_mul_finrank ℚ K D
+  have hposK : 0 < Module.finrank ℚ K := Module.finrank_pos
+  have hlt : Fintype.card (K →+* ℂ) < Fintype.card (D →+* ℂ) := by
+    rw [hcardK, hcardD, ← hmul]
+    nlinarith
+  exact Fintype.exists_ne_map_eq_of_card_lt (fun τ : D →+* ℂ => τ.comp (algebraMap K D)) hlt
+
 /-- The paper, Section 4.2: a reducible attached member of a regular algebraic `GL_6` cusp
 over a totally real or CM field has NO 1-dimensional subrepresentation on ANY finite-index
-subgroup `H ≤ G_F`. -/
+subgroup `H ≤ G_F`.
+The §4.2 `S_j`-solvability (`j ≤ 4`) and maximal-CM pigeonhole deduction are proved directly
+in Lean! -/
 theorem sec4_2_no_potential_line
     (hL : AutomorphicLInputs) (hBC : BaseChangeInputs)
     (hG : GaloisAttachmentInputs) (hB : TheoremBTransferInputs) (hC1 : TheoremC1Inputs)
@@ -691,9 +861,35 @@ theorem sec4_2_no_potential_line
   intro H₀ hH₀ hline₀
   have hdR : IsDeRham ρ := isDeRham_of_attached_trcm hG hF hcusp hreg hunit hatt
   have hno_top : ¬ HasLineOn ρ ⊤ := corollary4_2_no_line hL hBC hG hC1 hcusp hreg hunit hatt hdR
-  obtain ⟨L, _, _, _, htower, W_L, hWL_sub, hWL_dim⟩ :=
-    hC1.clifford_weil_artin_solvable_cm F hF V_pi W_pi V_R W_R t p ι ρ
-      hcusp hreg hunit hatt hdR hred hno_top ⟨H₀, hH₀, hline₀⟩
+  obtain ⟨W, hWirr, hW_ge2, hW_le4, U, hUW, hUsub, hU1⟩ :=
+    exists_irred_constituent_with_line ρ hatt.1 hred hno_top hline₀
+  obtain ⟨D, L, _, _, _, _, _, _, _, _, φ, exp_D, _, hdegD, hφ_inj, hfiber,
+      ⟨W_L, hWL_sub, hWL_dim⟩, hWA⟩ :=
+    hC1.clifford_line_extension F V_pi W_pi V_R W_R t p ι ρ W H₀
+      hcusp hreg hunit hatt hdR hWirr hH₀ ⟨U, hUW, hUsub, hU1⟩
+  -- Paper §4.2 step 1 (proved in Lean): `j = finrank W ≤ 4` ⇒ `Gal(L/F)` embeds in `S_j`, hence solvable!
+  have hsolv : Group.IsSolvable (L ≃ₐ[F] L) :=
+    Stage2Algebra.isSolvable_of_injective_perm_le_four hW_le4 φ hφ_inj
+  -- Paper §4.2 step 2 (proved in Lean): fiber-injectivity over `F` rules out parallel exponents AND
+  -- any proper maximal CM subfield `K ⊂neq D` (`[D : K] ≥ 2`)!
+  have htower : IsSolvableTRCMTower F L := by
+    rcases hWA hF with hconst | ⟨K, _, _, _, _, _, _, hfacK, hcm_tower⟩
+    · exfalso
+      obtain ⟨τ₁, τ₂, hne, hagreeF⟩ :=
+        exists_two_embeddings_agreeing_on F D (by omega)
+      exact hne (hfiber τ₁ τ₂ hagreeF (hconst τ₁ τ₂))
+    · have hKD1 : Module.finrank K D = 1 := by
+        by_contra hne1
+        have hpos : 0 < Module.finrank K D := Module.finrank_pos
+        obtain ⟨τ₁, τ₂, hne, hagreeK⟩ :=
+          exists_two_embeddings_agreeing_on K D (by omega)
+        have hagreeF : τ₁.comp (algebraMap F D) = τ₂.comp (algebraMap F D) := by
+          ext x
+          change τ₁ (algebraMap F D x) = τ₂ (algebraMap F D x)
+          rw [IsScalarTower.algebraMap_apply F K D x]
+          exact RingHom.congr_fun hagreeK (algebraMap F K x)
+        exact hne (hfiber τ₁ τ₂ hagreeF (hfacK τ₁ τ₂ hagreeK))
+      exact hcm_tower hKD1 hsolv
   obtain ⟨V_piL, W_piL, V_RL, W_RL, ρ_L, hcL, hrL, huL, hbcFL, haL, hdRL, _⟩ :=
     solvable_trcm_tower_climb hL hBC hG hB hC1 htower hcusp hreg hunit hatt hdR hred
   have hisoL : IsRepIso (resRep (L := L) ρ.toGL) ρ_L.toGL :=
@@ -726,7 +922,8 @@ theorem prime_order_selftwist_of_order_six
       · intro x
         have h6x := hχ6 x
         simpa [HeckeChar.npow, HeckeChar.mul, trivialHeckeChar, mul_assoc] using h6x
-      · have htw := (hL.twist_dual_compat.2.2.2 D 6 _ _ _ _).2.2 χ hst
+      · have htw := (hL.twist_dual_compat.2.2.2 D 6 _ _ _ _).2.2.2 χ
+          ((hL.twist_dual_compat.2.2.2 D 6 V_R W_R V_R W_R).2.2.1 χ hcusp.1) hcusp.1 hst
         have hχ_stab : IsStable D 6 (twistSubmodule χ V_R) := by
           have hχ_u : IsUnitaryHeckeChar χ := fun x => by
             have h6x := congrArg (fun u : ℂˣ => ‖(u : ℂ)‖) (hχ6 x)
@@ -820,9 +1017,13 @@ theorem theoremC1_full
     | refl => exact ⟨hcusp, hreg, hunit, ρ₀, hatt₀, hdR₀, hred₀, hno_pot⟩
     | step D₁ V_pi1 W_pi1 V_R1 W_R1 D₂ ℓ η V_pi2 W_pi2 V_R2 W_R2
         _ _ hc2 hr2 hu2 hbc2 ih =>
-      obtain ⟨_, _, _, ρ₁, hρ₁_att, hρ₁_dR, hρ₁_red, hρ₁_nopot⟩ := ih
+      obtain ⟨hc1, _, hu1, ρ₁, hρ₁_att, hρ₁_dR, hρ₁_red, hρ₁_nopot⟩ := ih
+      have hR1_cusp : IsCuspidalAutomorphicRep D₁ 6 V_R1 W_R1 :=
+        hL.cuspidal_satake_basics.2.1 D₁ 6 V_pi1 W_pi1 V_R1 W_R1 t hc1 hu1
+      have hR2_cusp : IsCuspidalAutomorphicRep D₂ 6 V_R2 W_R2 :=
+        hL.cuspidal_satake_basics.2.1 D₂ 6 V_pi2 W_pi2 V_R2 W_R2 t hc2 hu2
       obtain ⟨ρ₂, hρ₂_att, hρ₂_dR, hiso12, hrange_fin⟩ :=
-        hC1.attached_restriction D₁ D₂ V_R1 W_R1 V_R2 W_R2 t p₀ ι₀ ρ₁ hbc2 hρ₁_att hρ₁_dR
+        hC1.attached_restriction D₁ D₂ V_R1 W_R1 V_R2 W_R2 t p₀ ι₀ ρ₁ hR1_cusp hR2_cusp hbc2 hρ₁_att hρ₁_dR
       exact ⟨hc2, hr2, hu2, ρ₂, hρ₂_att, hρ₂_dR,
         not_irreducible_of_resRep_iso hiso12 hρ₁_red,
         no_potential_line_of_resRep_iso hiso12 hrange_fin hρ₁_nopot⟩
@@ -831,24 +1032,24 @@ theorem theoremC1_full
     hinv D V_piD W_piD V_RD W_RD htw
   have hRD_cusp : IsCuspidalAutomorphicRep D 6 V_RD W_RD :=
     hL.cuspidal_satake_basics.2.1 D 6 V_piD W_piD V_RD W_RD t hD_cusp hD_unit
-  have hno_st : ∀ χ : HeckeChar D, IsUnitaryHeckeChar χ → ¬ χ.IsTrivial →
+  have hno_st : ∀ χ : HeckeChar D, ¬ χ.IsTrivial →
       ¬ IsAutomorphicIso D 6 (twistSubmodule χ V_RD) (twistSubmodule χ W_RD) V_RD W_RD := by
-    intro χ hχ_u hχ_nt hst
-    -- Central character identity gives `χ^6 = 1`!
+    intro χ hχ_nt hst
+    -- Central character identity gives `χ^6 = 1` (for ANY Hecke character `χ`, automatically unitary)!
     obtain ⟨ω_D, _, _, _, hωD_cc, _, _⟩ := hL.cuspidal_satake_basics.1 D 6 V_RD W_RD hRD_cusp hD_unit.1
-    have hRD_tw_cusp : IsCuspidalAutomorphicRep D 6 (twistSubmodule χ V_RD) (twistSubmodule χ W_RD) :=
-      ((hL.twist_dual_compat.2.2.1 D 6 V_RD W_RD hRD_cusp hD_unit.1).2.2.2 χ hχ_u).1
+    have hRD_tw_rep : IsAutomorphicRep D 6 (twistSubmodule χ V_RD) (twistSubmodule χ W_RD) :=
+      (hL.twist_dual_compat.2.2.2 D 6 V_RD W_RD V_RD W_RD).2.2.1 χ hRD_cusp.1
     have hcc_tw : HasCentralCharacter D 6 (twistSubmodule χ V_RD) (twistSubmodule χ W_RD)
         (ω_D.mul (χ.npow 6)) := (hL.twist_dual_compat.2.1 D 6 V_RD W_RD ω_D χ hωD_cc).2
     have hχ6 : (χ.npow 6).IsTrivial := fun x => by
-      have heq := hL.twist_dual_compat.1 D 6 _ _ _ _ _ _ hRD_tw_cusp.1 hRD_cusp.1 hst hcc_tw hωD_cc x
+      have heq := hL.twist_dual_compat.1 D 6 _ _ _ _ _ _ hRD_tw_rep hRD_cusp.1 hst hcc_tw hωD_cc x
       have h1 : ω_D x * (χ.npow 6) x = ω_D x := heq
       exact mul_left_cancel (a := ω_D x) (h1.trans (mul_one _).symm)
     obtain ⟨ℓ, ψ, hℓp, hψnt, hψℓ, hψst⟩ :=
       prime_order_selftwist_of_order_six hL hRD_cusp hD_unit.1 hχ_nt hχ6 hst
     have hno_line_D : ¬ HasLineOn ρ_D ⊤ :=
       corollary4_2_no_line hL hBC hG hC1 hD_cusp hD_reg hD_unit hρD_att hρD_dR
-    obtain ⟨χ_gal, T, hχ_nt_g, hχ_ord_g, hχ_fin, hTint, hT_pres⟩ :=
+    obtain ⟨χ_gal, T, _, hχ_nt_g, hχ_ord_g, hχ_fin, hTint, hT_pres⟩ :=
       hC1.ht_regular_selftwist D V_piD W_piD V_RD W_RD t ℓ ψ p₀ ι₀ ρ_D
         hD_cusp hD_reg hD_unit hρD_att hρD_dR hℓp hψnt hψℓ hψst
     -- Paper §4.3 eigenspace splitting proved in pure Lean via `prime_selftwist_irred_subrep_eigenspace`!
@@ -925,6 +1126,6 @@ theorem theoremC1_full
       have hord1 : orderOf (η x) = 1 := Nat.eq_one_of_dvd_one (hcop ▸ Nat.dvd_gcd hord_dvd_k hord_dvd_ℓ)
       exact orderOf_eq_one_iff.mp hord1
     exact hcyc.2.2.2.1 hη_triv
-  exact hno_st (η.npow k) (heckeChar_npow_unitary hη_unit k) hηk_nt hst
+  exact hno_st (η.npow k) hηk_nt hst
 
 end P102_1D.Section4
