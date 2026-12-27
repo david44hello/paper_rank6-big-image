@@ -7,6 +7,7 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{xcolor}
+\usepackage{enumitem}
 \definecolor{priorblue}{RGB}{236, 240, 255}
 \definecolor{provedgreen}{RGB}{162, 212, 168}
 \usepackage{tikz}
@@ -43,14 +44,22 @@
 
 \begin{center}
 \vspace{-1.2\baselineskip}
-\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\footnotesize \href{https://doi.org/10.5281/zenodo.25327605}{December 17, 2026}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/OLUAD.LXNNZ}{mathpreprints.org/OLUAD.LXNNZ}
 \end{center}
 \vspace{0.5\baselineskip}
 
 \begin{abstract}
-For every regular algebraic polarized cuspidal automorphic representation of $\mathrm{GL}_6$ over $\mathbb{Q}$ or an imaginary quadratic field, I prove that every attached Galois representation at an odd prime is irreducible; at $p=2$ the conclusion follows from a known modularity theorem at the prime $2$. Over totally real and CM fields, every member is irreducible for orthogonal cusps whose discriminant is trivial or cuts out a totally real or CM extension, including all exterior-square transfers from $\mathrm{GL}_4$. For an arbitrary cusp no member contains a line; without ordinary essential self-duality the constituent dimensions are independent of the coefficient prime; and a single good polynomial whose Galois group on its six roots contains a five-cycle or acts primitively forces irreducibility at every prime. Finally, if some member of a polarized cusp were reducible, it would contain a plane whose adjoint Frobenius traces generate a field of infinite degree over $\mathbb{Q}$. Selected algebraic and combinatorial steps of the proofs are verified in Lean.\footnotemark
+For every regular algebraic polarized cuspidal automorphic representation of $\mathrm{GL}_6$ over $\mathbb{Q}$ or an imaginary quadratic field, I prove that every attached Galois representation at an odd prime is irreducible; at $p=2$ the conclusion follows from a known modularity theorem at the prime $2$. Over totally real and CM fields, every member is irreducible for orthogonal cusps whose discriminant is trivial or cuts out a totally real or CM extension, including all exterior-square transfers from $\mathrm{GL}_4$. For an arbitrary cusp no member contains a line; without ordinary essential self-duality the constituent dimensions are independent of the coefficient prime; and a single good polynomial whose Galois group on its six roots contains a five-cycle or acts primitively forces irreducibility at every prime. Finally, if some member of a polarized cusp were reducible, it would contain a plane whose adjoint Frobenius traces generate a field of infinite degree over $\mathbb{Q}$.\footnotemark[2]
 \end{abstract}
-\footnotetext{Selected algebraic and combinatorial steps are proved in Lean 4 from Lean's three standard axioms: the identities of spectra in Lemma 3.1, Proposition 3.2, Corollary 3.3 and (4.1); the five-cycle and primitive-group tests of Sections 8.4 and 8.5 and, given the reduction in Sections 2.4, 7.3 and 8.3 and Theorem C(3), the deduction of Theorem C(4); and the adjoint-trace formula of Theorem D with its degree count, given the cubic test of Sections 10.2 and 10.3. The results about automorphic representations and their attached Galois representations are not formalized. The statements were checked with lake comparator using nanoda 0.4.32. Lean source: \url{https://github.com/david44hello/paper_rank6-big-image/tree/v1/lean}}
+{\renewcommand{\footnotesize}{\fontsize{7}{8}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_rank6-big-image/tree/main/timestamps}{timestamp proofs} on GitHub):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]
+\item \textbf{2026-12-17, 22:06 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25327605}{doi:10.5281/zenodo.25327605} (latest \href{https://doi.org/10.5281/zenodo.25327604}{25327604}) \textperiodcentered{} \href{https://github.com/david44hello/paper_rank6-big-image/tree/v1}{GitHub v1}
+\item \textbf{2026-12-27, 08:55 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25679729}{doi:10.5281/zenodo.25679729} \textperiodcentered{} \href{https://github.com/david44hello/paper_rank6-big-image/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_rank6-big-image/tree/main/lean}}
+}
+\setcounter{footnote}{2}
 
 \section{Introduction}\label{sec:intro}
 
